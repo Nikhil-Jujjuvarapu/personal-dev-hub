@@ -1,50 +1,47 @@
-# Nikhil's Engineering Learning Journey
+# AI/ML Learning Progress Orchestrator
 
-This repository tracks my deliberate practice in software engineering, computer science, and applied AI.
+An evidence-driven learning system that answers: **based on what I can actually do, what should I learn, practice, build, or revisit next?**
 
-## Focus areas
+It deliberately separates activity from evidence. Reading or watching creates exposure; retrieval, implementation, debugging, design work, and transfer problems create stronger evidence.
 
-- Python and problem solving
-- Data structures and algorithms
-- SQL and databases
-- System design
-- DevOps and cloud fundamentals
-- Artificial intelligence and machine learning
-- Small projects that turn concepts into working software
+## MVP capabilities
 
-## Repository map
+- Skills, concepts, learning goals, and evidence stored locally in SQLite
+- Capability-driven agent registry loaded from YAML configuration
+- Configured workflows with structured audit records
+- Multi-dimensional skill assessment: knowledge, application, retention, transfer, and independence
+- Attempt-first retrieval prompts and evidence-based revision scheduling
+- Honest weekly review and user-controlled roadmap recommendations
+
+## Architecture
 
 | Directory | Purpose |
 | --- | --- |
-| `python/` | Python fundamentals, exercises, and experiments |
-| `dsa/` | Data structures and algorithm practice |
-| `sql/` | SQL exercises and database notes |
-| `system-design/` | Design notes, trade-offs, and diagrams |
-| `aiml/` | AI/ML learning notes and experiments |
-| `devops/` | Cloud, Linux, containers, and deployment notes |
-| `projects/` | Small projects built during the journey |
-| `docs/` | Roadmap and progress tracking |
-| `templates/` | Reusable templates for consistent notes |
+| `src/learning_orchestrator/` | Domain, orchestration, agents, workflows, repository, services, CLI |
+| `config/` | Agent, workflow, and scoring configuration |
+| `tests/` | Unit and integration tests |
+| `docs/` | Architecture, learning model, agent extension guide, draw.io diagram |
+| `data/` | Local SQLite database; intentionally ignored by Git |
 
-## Working principles
+See [`docs/architecture.md`](docs/architecture.md) and open [`docs/architecture.drawio`](docs/architecture.drawio) in diagrams.net.
 
-1. Learn the concept.
-2. Implement a small example.
-3. Explain it in my own words.
-4. Record what worked, what failed, and what I will do next.
+## Quick start
 
-## Progress
-
-The roadmap is in [`docs/roadmap.md`](docs/roadmap.md), and ongoing reflections are in [`docs/progress.md`](docs/progress.md).
-
-## Git workflow
-
-The `main` branch contains clean, reviewable work. Larger experiments use short-lived branches and focused commits.
-
-Commit messages follow this pattern:
-
-```text
-<type>: <short description>
+```powershell
+uv sync
+uv run learning-orchestrator add-skill "RAG" --description "Retrieval-augmented generation"
+uv run learning-orchestrator add-concept "RAG" "Chunking strategy"
+uv run learning-orchestrator record-evidence "RAG" CODE "Implemented a chunking comparison" --strength 0.75
+uv run learning-orchestrator quiz "RAG"
+uv run learning-orchestrator next-action "RAG"
+uv run learning-orchestrator review
 ```
 
-Examples: `feat: add binary search implementation`, `docs: record caching trade-offs`.
+Run tests with `uv run pytest`.
+
+## Operating principles
+
+- Deterministic code handles state, scoring, scheduling, persistence, and routing.
+- LLMs are optional future tools for generation and critique, never for unbounded autonomous code changes.
+- Major roadmap recommendations are proposed, not silently applied.
+- Agent discovery occurs by capability; the orchestrator does not name concrete agents.

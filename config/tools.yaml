@@ -1,0 +1,7 @@
+tools:
+  - id: local-repository
+    version: 0.1.0
+    capabilities: [database.read, database.write]
+    enabled: true
+    permissions: [local-data]
+    implementation: learning_orchestrator.tools.builtins:LocalRepositoryTool

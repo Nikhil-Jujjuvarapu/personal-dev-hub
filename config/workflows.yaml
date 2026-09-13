@@ -1,0 +1,20 @@
+workflows:
+  - id: assess-skill
+    description: Reassess one skill or all tracked skills from recorded evidence.
+    steps:
+      - capability: skill.assess
+  - id: recommend-next-action
+    description: Assess a skill, then propose its highest-leverage next action.
+    steps:
+      - capability: skill.assess
+      - capability: learning.recommend
+  - id: retrieval-practice
+    description: Create retrieval prompts for a skill or concept.
+    steps:
+      - capability: retrieval.generate
+  - id: weekly-review
+    description: Reassess skills, propose roadmap changes, and produce an evidence-based review.
+    steps:
+      - capability: skill.assess
+      - capability: roadmap.recommend
+      - capability: weekly.review

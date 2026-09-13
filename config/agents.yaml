@@ -1,0 +1,51 @@
+agents:
+  - id: roadmap
+    name: Roadmap Agent
+    description: Proposes evidence-based roadmap priorities; never changes the roadmap silently.
+    version: 0.1.0
+    capabilities: [roadmap.recommend]
+    outputs: [roadmap_change]
+    priority: 100
+    enabled: true
+    tools: [database]
+    implementation: learning_orchestrator.agents.builtins:RoadmapAgent
+  - id: learning
+    name: Learning Agent
+    description: Recommends theory, application, or transfer work from observed gaps.
+    version: 0.1.0
+    capabilities: [learning.recommend]
+    outputs: [recommendation]
+    priority: 100
+    enabled: true
+    tools: [database]
+    implementation: learning_orchestrator.agents.builtins:LearningAgent
+  - id: retrieval
+    name: Retrieval Practice Agent
+    description: Generates attempt-first retrieval prompts without revealing answers.
+    version: 0.1.0
+    capabilities: [retrieval.generate]
+    outputs: [quiz]
+    priority: 100
+    enabled: true
+    tools: [database]
+    implementation: learning_orchestrator.agents.builtins:RetrievalPracticeAgent
+  - id: skill-assessment
+    name: Skill Assessment Agent
+    description: Assesses skills across knowledge, application, retention, transfer, and independence.
+    version: 0.1.0
+    capabilities: [skill.assess]
+    outputs: [assessments]
+    priority: 100
+    enabled: true
+    tools: [database]
+    implementation: learning_orchestrator.agents.builtins:SkillAssessmentAgent
+  - id: weekly-review
+    name: Weekly Review Agent
+    description: Produces an honest evidence-based weekly review.
+    version: 0.1.0
+    capabilities: [weekly.review]
+    outputs: [weekly_review]
+    priority: 100
+    enabled: true
+    tools: [database]
+    implementation: learning_orchestrator.agents.builtins:WeeklyReviewAgent

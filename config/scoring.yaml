@@ -1,0 +1,15 @@
+# These strengths are transparent defaults, not scientific measurements.
+evidence_strengths:
+  WATCHED: 0.10
+  READ: 0.15
+  NOTES: 0.25
+  EXPLAINED: 0.55
+  QUIZ_RESULT: 0.50
+  CODE: 0.70
+  PROJECT: 0.85
+  DESIGN: 0.75
+  DEBUGGING: 0.80
+  TEACHING: 0.80
+  INTERVIEW: 0.80
+  REAL_WORLD_APPLICATION: 0.90
+  TRANSFER_PROBLEM: 0.90
