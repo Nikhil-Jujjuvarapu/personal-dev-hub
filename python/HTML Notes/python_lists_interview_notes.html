@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Lists — Interview Notes</title>
+<style>
+:root{--ink:#172033;--muted:#536176;--line:#dce3ec;--soft:#f4f7fb;--accent:#2457a7;--accent2:#eaf1ff;--code:#111827}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#f5f8fc;border-bottom:1px solid var(--line);padding:42px 22px}
+.hero,main{max-width:980px;margin:auto}
+.kicker{color:var(--accent);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:.35rem 0}
+h2{font-size:1.45rem;margin:2.5rem 0 .8rem;padding-bottom:.45rem;border-bottom:1px solid var(--line)}
+h3{font-size:1.08rem;margin:1.35rem 0 .4rem}
+p{margin:.55rem 0}
+main{padding:24px 22px 60px}
+.lead{font-size:1.08rem;color:#29364a}
+.answer{background:var(--accent2);border-left:4px solid var(--accent);padding:16px 18px;border-radius:8px}
+.note{background:var(--soft);padding:13px 16px;border-radius:8px;color:#344258}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+pre{background:var(--code);color:#f3f4f6;padding:17px;border-radius:10px;overflow-x:auto;line-height:1.55}
+pre code{font-size:.9rem}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+.diagram{border:1px solid var(--line);border-radius:12px;padding:12px;margin:16px 0;background:#fff}
+.diagram svg{display:block;width:100%;height:auto;max-height:290px}
+.qa{padding:13px 0;border-bottom:1px solid var(--line)}
+.qa p{margin:.35rem 0}
+.test details{border:1px solid var(--line);border-radius:8px;padding:11px 14px;margin:10px 0}
+.test summary{cursor:pointer;font-weight:650}
+.small{color:var(--muted);font-size:.92rem}
+.pill{display:inline-block;background:#edf2f8;border-radius:99px;padding:2px 9px;font-size:.78rem;color:#334155}
+ul,ol{padding-left:1.35rem}
+@media(min-width:760px){.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}}
+@media print{body{font-size:11pt;color:#000}header{background:#fff;padding:18px 0}main{padding:0}.answer,.note,.diagram,pre{break-inside:avoid}h2{break-after:avoid}a{color:inherit}details{break-inside:avoid}pre{white-space:pre-wrap;overflow-wrap:anywhere}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+<div class="kicker">Python backend interview notes</div>
+<h1>Python Lists</h1>
+<p class="lead">A practical explanation of how Python's most commonly used sequence type behaves, including its internals, costs, and interview traps.</p>
+<p><span class="pill">Core Python</span> <span class="pill">Mutable sequence</span> <span class="pill">5-year experience level</span></p>
+</div></header>
+<main>
+<section>
+<h2>1. Meaning and 30-second answer</h2>
+<p><strong>Meaning in one line:</strong> A Python list is an ordered, mutable collection that can store references to objects of different types and allows duplicate values.</p>
+<div class="answer"><strong>30-second spoken answer</strong><p>“A list is an ordered and mutable collection in Python. It keeps items in a sequence, so we can access them by index. A list can contain duplicate values and different data types. We can add, update, and remove items after creating it. Internally, a list is a dynamic array of object references, so indexing is fast, but inserting near the beginning can be expensive because elements need to shift.”</p></div>
+</section>
+
+<section>
+<h2>2. Real-world analogy</h2>
+<p>Think of a list as a row of numbered storage slots. Each slot points to an item. You can replace an item, append a new slot at the end, or remove an item.</p>
+<div class="two">
+<div class="note"><strong>Where it works</strong><p>It explains ordering, index-based access, replacement, and why inserting in the middle can require shifting later slots.</p></div>
+<div class="note"><strong>Where it breaks</strong><p>Python list slots do not contain the full objects. They contain references to objects, which may live elsewhere in memory. The row also grows dynamically rather than having a permanently fixed size.</p></div>
+</div>
+</section>
+
+<section>
+<h2>3. Mechanism: how a list works under the hood</h2>
+<ol>
+<li>A list object maintains metadata, including its current length and a pointer to a backing array.</li>
+<li>The backing array stores references (pointers) to Python objects, not the object values inline.</li>
+<li>Indexing calculates the slot address from the base address and index. This is why indexed access is O(1).</li>
+<li>When appending, Python uses an unused slot if capacity is available.</li>
+<li>If capacity is full, CPython allocates a larger backing array and copies the references. This occasional resize makes append amortized O(1).</li>
+<li>Inserting or deleting in the middle shifts references to keep the sequence contiguous and ordered.</li>
+</ol>
+<div class="diagram">
+<svg viewBox="0 0 820 250" role="img" aria-label="Python list object points to a backing array of references, and each reference points to a Python object">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#2457a7" stroke-width="1.5"/></marker></defs>
+<rect x="25" y="75" width="155" height="92" rx="10" fill="#eaf1ff" stroke="#2457a7"/>
+<text x="102" y="105" text-anchor="middle" font-size="15" fill="#172033" font-weight="bold">list object</text>
+<text x="102" y="128" text-anchor="middle" font-size="12" fill="#536176">length = 3</text>
+<text x="102" y="147" text-anchor="middle" font-size="12" fill="#536176">array pointer</text>
+<path d="M180 121 H238" stroke="#2457a7" stroke-width="2" marker-end="url(#arr)"/>
+<text x="208" y="108" text-anchor="middle" font-size="11" fill="#536176">points to</text>
+<text x="420" y="39" text-anchor="middle" font-size="15" fill="#172033" font-weight="bold">Backing array: references</text>
+<g stroke="#2457a7" stroke-width="1.5" fill="#f4f7fb">
+<rect x="245" y="75" width="105" height="62"/><rect x="350" y="75" width="105" height="62"/><rect x="455" y="75" width="105" height="62"/>
+<rect x="560" y="75" width="105" height="62" stroke-dasharray="4 3" fill="#fff"/>
+</g>
+<g font-size="13" fill="#172033" text-anchor="middle"><text x="297" y="111">ref 0</text><text x="402" y="111">ref 1</text><text x="507" y="111">ref 2</text><text x="612" y="111">unused</text></g>
+<g stroke="#2457a7" stroke-width="1.7" fill="none" marker-end="url(#arr)"><path d="M297 137 V177"/><path d="M402 137 V177"/><path d="M507 137 V177"/></g>
+<g fill="#fff4df" stroke="#bd8426"><rect x="250" y="184" width="95" height="42" rx="7"/><rect x="355" y="184" width="95" height="42" rx="7"/><rect x="460" y="184" width="95" height="42" rx="7"/></g>
+<g font-size="13" fill="#172033" text-anchor="middle"><text x="297" y="210">object A</text><text x="402" y="210">object B</text><text x="507" y="210">object C</text></g>
+<text x="700" y="205" font-size="12" fill="#536176" text-anchor="middle">Objects live</text><text x="700" y="220" font-size="12" fill="#536176" text-anchor="middle">separately</text>
+</svg>
+<p class="small">Conceptual diagram of CPython. Exact allocation strategy and object layout are implementation details and can change between versions.</p>
+</div>
+<div class="note"><strong>Version note:</strong> The dynamic-array description and complexity discussion are about the usual CPython implementation. Python's language-level guarantee is list behavior, not a specific memory layout or growth formula.</div>
+</section>
+
+<section>
+<h2>4. Minimal code example</h2>
+<pre><code>items = [10, "api", 10]
+items.append(20)
+items[1] = "worker"
+items.insert(1, "batch")
+removed = items.pop()
+print(items)
+print(removed)
+print(items[0], len(items))</code></pre>
+<p><strong>Exact output</strong></p>
+<pre><code>[10, 'batch', 'worker', 10]
+20
+10 4</code></pre>
+<h3>Line-by-line</h3>
+<ol>
+<li><code>items = [10, "api", 10]</code> creates a list with three references. Duplicate and mixed-type values are allowed.</li>
+<li><code>append(20)</code> adds <code>20</code> to the end.</li>
+<li><code>items[1] = "worker"</code> replaces the object reference at index 1.</li>
+<li><code>insert(1, "batch")</code> inserts at index 1 and shifts later references right.</li>
+<li><code>pop()</code> removes and returns the last element, which is <code>20</code>.</li>
+<li>The first print displays the remaining list.</li>
+<li>The second print displays the value returned by <code>pop()</code>.</li>
+<li>The final print reads the first item and the current list length.</li>
+</ol>
+</section>
+
+<section>
+<h2>5. Why lists exist: problems, trade-offs, and when not to use them</h2>
+<h3>Problem solved</h3>
+<p>Lists provide a flexible, ordered sequence that can grow or shrink at runtime. They are useful when the number of items is not fixed and order matters.</p>
+<div class="two">
+<div><h3>Trade-offs</h3><ul><li>Fast index access: O(1).</li><li>Append: amortized O(1).</li><li>Search by value: O(n).</li><li>Insert/delete near the front or middle: O(n) due to shifting.</li><li>Extra memory may be reserved for future appends.</li></ul></div>
+<div><h3>When not to use a list</h3><ul><li>Use a <code>set</code> when uniqueness and fast membership checks matter more than order semantics.</li><li>Use a <code>deque</code> for frequent additions/removals at both ends.</li><li>Use a <code>tuple</code> for a fixed, immutable record-like sequence.</li><li>Use a database or streaming approach when the full dataset should not fit in memory.</li></ul></div>
+</div>
+</section>
+
+<section>
+<h2>6. Common mistakes and production gotchas</h2>
+<ul>
+<li><strong>Aliasing:</strong> <code>b = a</code> does not copy a list. Both names refer to the same list object.</li>
+<li><strong>Shallow copy:</strong> <code>a.copy()</code> creates a new outer list, but nested mutable objects are still shared.</li>
+<li><strong>Mutable default arguments:</strong> <code>def add(x, bucket=[]):</code> reuses the same list across calls. Use <code>None</code> and create a new list inside.</li>
+<li><strong>Nested-list multiplication:</strong> <code>rows = [[0] * 3] * 4</code> repeats references to one inner list. Use a comprehension to create independent rows.</li>
+<li><strong>Mutating while iterating:</strong> Removing items during a forward iteration can skip elements. Build a filtered list or iterate over a copy.</li>
+<li><strong>Sorting in place:</strong> <code>list.sort()</code> changes the list and returns <code>None</code>. <code>sorted()</code> returns a new list.</li>
+<li><strong>Large ingestion workloads:</strong> Keeping every record in a list can cause memory pressure. Process records in batches or use a generator/stream when possible.</li>
+<li><strong>Thread safety:</strong> Do not treat a sequence of list operations as an atomic transaction. Use appropriate synchronization when shared mutable state is accessed concurrently.</li>
+</ul>
+</section>
+
+<section>
+<h2>7. Comparison with nearby concepts</h2>
+<table>
+<thead><tr><th>Concept</th><th>Mutable?</th><th>Duplicates?</th><th>Typical strength</th><th>Use it when</th></tr></thead>
+<tbody>
+<tr><td><strong>list</strong></td><td>Yes</td><td>Yes</td><td>O(1) indexing; flexible sequence</td><td>Order and updates matter.</td></tr>
+<tr><td><strong>tuple</strong></td><td>No (shallowly)</td><td>Yes</td><td>Fixed sequence; can be hashable if all elements are hashable</td><td>The collection should not be structurally changed.</td></tr>
+<tr><td><strong>set</strong></td><td>Yes</td><td>No</td><td>Average O(1) membership testing</td><td>Uniqueness and membership checks matter.</td></tr>
+<tr><td><strong>collections.deque</strong></td><td>Yes</td><td>Yes</td><td>Efficient append/pop at both ends</td><td>You frequently operate on the left and right ends.</td></tr>
+</tbody>
+</table>
+<p class="small">Complexities are typical average-case behavior for CPython's built-in containers, not universal guarantees for every Python implementation.</p>
+</section>
+
+<section>
+<h2>8. Interview questions</h2>
+<h3>Basic questions</h3>
+<div class="qa"><strong>1. What is a Python list?</strong><p>A list is an ordered, mutable sequence. It supports indexing, slicing, duplicates, and mixed object types.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you know the core properties of the type.</p></div>
+<div class="qa"><strong>2. Are lists mutable?</strong><p>Yes. We can change an element, add items, and remove items after creation. The list object itself remains the same.</p><p class="small"><strong>Interviewer is really testing:</strong> Mutability and object identity.</p></div>
+<div class="qa"><strong>3. Can a list contain different data types?</strong><p>Yes. A list stores references to Python objects, so its elements do not need to share one type. In application code, consistent types can still make the data easier to validate and maintain.</p><p class="small"><strong>Interviewer is really testing:</strong> Python's dynamic object model and practical type discipline.</p></div>
+<div class="qa"><strong>4. What is the difference between append() and extend()?</strong><p><code>append(x)</code> adds <code>x</code> as one element. <code>extend(iterable)</code> adds each element from the iterable to the list.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you understand iterable consumption and resulting list shape.</p></div>
+<div class="qa"><strong>5. What is the difference between remove(), pop(), and del?</strong><p><code>remove(x)</code> removes the first matching value. <code>pop(i)</code> removes and returns an item by index, defaulting to the last item. <code>del</code> deletes an index or slice and does not return the removed item.</p><p class="small"><strong>Interviewer is really testing:</strong> Correct API behavior and return values.</p></div>
+<div class="qa"><strong>6. What is list slicing?</strong><p>Slicing selects a range using <code>items[start:stop:step]</code>. The stop index is excluded, and a slice creates a new outer list.</p><p class="small"><strong>Interviewer is really testing:</strong> Index boundaries and copy behavior.</p></div>
+<div class="qa"><strong>7. What is the time complexity of list indexing and append?</strong><p>Indexing is O(1). Append is amortized O(1), because most appends use spare capacity, while occasional resizing is more expensive.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you understand amortized complexity rather than memorizing a single operation cost.</p></div>
+<div class="qa"><strong>8. How do sort() and sorted() differ?</strong><p><code>sort()</code> sorts the list in place and returns <code>None</code>. <code>sorted()</code> accepts an iterable and returns a new sorted list.</p><p class="small"><strong>Interviewer is really testing:</strong> Mutation, return values, and choosing the right API.</p></div>
+
+<h3>Tricky follow-up questions</h3>
+<div class="qa"><strong>1. What happens with b = a when a is a list?</strong><p>No copy is made. Both variables refer to the same list, so a mutation through either name is visible through the other.</p><p class="small"><strong>Interviewer is really testing:</strong> References, aliasing, and identity.</p></div>
+<div class="qa"><strong>2. Does a.copy() make a fully independent copy?</strong><p>No. It makes a shallow copy of the outer list. Nested objects are shared, so changing a nested mutable object can be visible through both lists.</p><p class="small"><strong>Interviewer is really testing:</strong> Shallow versus deep copying.</p></div>
+<div class="qa"><strong>3. Why is [[0] * 3] * 4 dangerous?</strong><p>The outer multiplication repeats the same inner-list reference four times. Updating one row changes what appears in every row. Use <code>[[0] * 3 for _ in range(4)]</code> instead.</p><p class="small"><strong>Interviewer is really testing:</strong> Reference sharing in nested mutable structures.</p></div>
+<div class="qa"><strong>4. Why is append usually O(1) if resizing can be O(n)?</strong><p>Python over-allocates backing-array capacity, so it does not resize on every append. A resize is occasional, and its cost is spread across many appends, giving amortized O(1) append behavior.</p><p class="small"><strong>Interviewer is really testing:</strong> Dynamic-array reasoning and amortized analysis.</p></div>
+<div class="qa"><strong>5. What is the difference between list.sort() and assigning its result?</strong><p><code>list.sort()</code> mutates the list and returns <code>None</code>. So <code>items = items.sort()</code> leaves <code>items</code> as <code>None</code>, which is a common bug.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you know in-place API return conventions.</p></div>
+<div class="qa"><strong>6. Is a list safe to use as a queue?</strong><p>It works, but repeatedly calling <code>pop(0)</code> is O(n) because the remaining references shift. For frequent queue operations, use <code>collections.deque</code> and call <code>popleft()</code>.</p><p class="small"><strong>Interviewer is really testing:</strong> Data-structure selection based on operation complexity.</p></div>
+</section>
+
+<section>
+<h2>9. How this connects to other topics</h2>
+<div class="two">
+<div><h3>Depends on</h3><ul><li><strong>Python objects and references:</strong> list elements are references to objects.</li><li><strong>Indexing and slicing:</strong> sequence positions define access and extraction.</li><li><strong>Iterables and iterators:</strong> list construction and extend() consume iterables.</li></ul></div>
+<div><h3>Leads to</h3><ul><li><strong>List comprehensions:</strong> concise construction and transformation of lists.</li><li><strong>Stacks and queues:</strong> lists can implement stacks; deque is better for queues.</li><li><strong>Big-O analysis:</strong> operation costs guide container selection.</li></ul></div>
+</div>
+</section>
+
+<section>
+<h2>10. Work link</h2>
+<p>In a backend ingestion pipeline, explain that you may collect a bounded batch of parsed records in a list for validation or transformation, but for large files you should process chunks or stream records to control memory usage.</p>
+</section>
+
+<section class="test">
+<h2>11. Self-test</h2>
+<p class="small">Try answering before opening each answer.</p>
+<details><summary>1. What does append([1, 2]) add to a list?</summary><p>It adds one element: the nested list <code>[1, 2]</code>. Use <code>extend([1, 2])</code> to add the two values separately.</p></details>
+<details><summary>2. What is the output of a = [1, 2]; b = a; b.append(3); print(a)?</summary><p><code>[1, 2, 3]</code>, because both names refer to the same list object.</p></details>
+<details><summary>3. Why can pop(0) be slow for a large list?</summary><p>All later references must shift one position to the left, so the operation is O(n).</p></details>
+<details><summary>4. Does slicing create a deep copy?</summary><p>No. It creates a new outer list, but its elements still refer to the same objects.</p></details>
+<details><summary>5. When should you choose deque instead of list?</summary><p>When you frequently add or remove items from both ends, especially when removing from the left.</p></details>
+</section>
+
+<section>
+<h2>12. Recap in 5 bullets</h2>
+<ul>
+<li>A list is ordered, mutable, and allows duplicates and mixed object types.</li>
+<li>It is typically implemented in CPython as a dynamic array of object references.</li>
+<li>Indexing is O(1); append is amortized O(1); middle insertion and deletion are O(n).</li>
+<li>Assignment creates an alias; <code>copy()</code> is shallow; nested mutable values need care.</li>
+<li>Choose a list for general sequences, a deque for frequent end operations, and a set for uniqueness and membership checks.</li>
+</ul>
+</section>
+<footer class="small" style="border-top:1px solid var(--line);padding-top:18px;margin-top:40px">
+Prepared as a self-contained study page. No external assets, libraries, scripts, or network requests are required.
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+langchain
+python-dotenv
+langchain-community
+ipykernel
+pypdf
+wikipedia
+langchain-chroma
+langchain-ollama
