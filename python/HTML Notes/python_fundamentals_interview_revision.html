@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Fundamentals — Interview Revision Notes</title>
+<style>
+:root{--ink:#172033;--muted:#596579;--line:#dce2ea;--soft:#f4f7fb;--accent:#2457a7;--code:#101827;--codeink:#e8eef8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:16px/1.58 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:34px 22px 25px;background:#f5f8fc;border-bottom:1px solid var(--line)}.wrap{max-width:1050px;margin:auto}h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:0 0 8px}header p{color:var(--muted);margin:0;max-width:760px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}nav a{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:20px;background:white}
+main{max-width:1050px;margin:auto;padding:24px 22px 60px}section{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}h2{font-size:23px;margin:0 0 14px}h3{font-size:17px;margin:22px 0 7px}p{margin:7px 0}ul{padding-left:22px;margin:7px 0}li{margin:4px 0}.topic{padding:13px 15px;margin:12px 0;border:1px solid var(--line);border-radius:10px}.topic h3{margin:0 0 6px}.answer{color:#26364e}.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#345b91;background:#edf3fb;padding:2px 7px;border-radius:4px;margin-right:6px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;background:#eef1f5;padding:1px 4px;border-radius:4px}.code{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:9px;overflow-x:auto;white-space:pre;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}.note{background:#fff8e8;border-left:3px solid #d99a27;padding:10px 13px;margin:12px 0;color:#554321}.good{background:#eff8f2;border-left:3px solid #3b8c5a;padding:10px 13px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}.small{color:var(--muted);font-size:13px}.pill{display:inline-block;border:1px solid var(--line);padding:2px 7px;border-radius:5px;font-size:12px;color:var(--muted)}
+@media(max-width:650px){main{padding:16px}header{padding:26px 16px}table{font-size:12px}th,td{padding:7px}.code{font-size:12px}}
+@media print{body{font-size:11pt;color:#000}header{background:white;padding:0 0 14px}nav{display:none}main{max-width:none;padding:0}section{break-inside:avoid;padding:15px 0}h2{font-size:17pt}h3{font-size:12pt}.topic{break-inside:avoid}.code{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f2f2;color:#111;border:1px solid #ccc}a{color:#000;text-decoration:none}.note,.good{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Python Fundamentals</h1>
+<p>Interview revision notes for a Python backend engineer. Focus: clear explanations, internal behaviour, distinctions, and common follow-up traps.</p>
+<nav>
+<a href="#characteristics">Language</a><a href="#pipeline">Execution pipeline</a><a href="#running">Running Python</a><a href="#implementations">Implementations</a><a href="#syntax">Syntax</a><a href="#variables">Variables</a><a href="#operators">Operators</a>
+</nav>
+</div></header>
+<main>
+<section id="characteristics">
+<h2>1. Language characteristics</h2>
+<div class="topic"><h3>Interpreted vs compiled; dynamic vs static; strong typing</h3>
+<p><span class="tag">Interview answer</span> Python is dynamically typed and strongly typed. In the standard CPython implementation, source code is compiled to bytecode and then executed by the Python virtual machine. So calling Python simply “interpreted” is a useful simplification, but not the complete execution story.</p>
+<ul>
+<li><b>Compiled:</b> a compiler translates source into another representation before execution. That representation may be machine code or bytecode.</li>
+<li><b>Interpreted:</b> an execution engine runs instructions at runtime. Interpreters may execute bytecode, syntax trees, or another intermediate form.</li>
+<li><b>Dynamic typing:</b> types belong to objects; names can be rebound to objects of different types at runtime. <code>x = 10</code> followed by <code>x = "ten"</code> is valid.</li>
+<li><b>Static typing:</b> types are checked before execution, typically by a compiler or type checker. Python type hints are generally optional metadata and are not enforced by the runtime.</li>
+<li><b>Strong typing:</b> Python does not silently combine unrelated types in many operations. For example, <code>"2" + 2</code> raises <code>TypeError</code>; explicit conversion is needed.</li>
+</ul>
+<p><b>Do not confuse:</b> dynamic does not mean weak. Dynamic/static describes when types are checked; strong/weak describes how freely values are coerced across types.</p></div>
+</section>
+<section id="pipeline">
+<h2>2. Execution pipeline: source → bytecode → virtual machine</h2>
+<p><span class="tag">Interview answer</span> In CPython, Python source is parsed and compiled into code objects containing bytecode. The CPython evaluation loop executes those bytecode instructions. Imported modules may reuse cached bytecode when the cache is valid.</p>
+<ol>
+<li><b>Source:</b> the interpreter reads <code>.py</code> text.</li>
+<li><b>Lexing and parsing:</b> text is tokenised and checked against Python grammar; an abstract syntax tree (AST) represents its structure.</li>
+<li><b>Compilation:</b> the AST is compiled into code objects containing bytecode and metadata such as constants and variable names.</li>
+<li><b>Execution:</b> the CPython virtual machine evaluates bytecode instructions, performing operations and calling runtime objects.</li>
+<li><b>Runtime:</b> objects are created, names are resolved, functions execute, and exceptions are raised or handled.</li>
+</ol>
+<div class="code">source.py
+   |
+   v
+Tokenizer + Parser
+   |
+   v
+AST (abstract syntax tree)
+   |
+   v
+Compiler
+   |
+   v
+Code object / bytecode
+   |
+   v
+CPython evaluation loop (virtual machine)
+   |
+   v
+Program behaviour / output</div>
+<p><b>Important distinction:</b> bytecode is not normally native CPU machine code. CPython's virtual machine interprets its instructions. Other implementations may use different execution strategies, including JIT compilation.</p>
+</section>
+<section id="running">
+<h2>3. Scripts, REPL, <code>-m</code>, and <code>__main__</code></h2>
+<div class="topic"><h3>Script execution</h3><p>Run a file directly with <code>python app.py</code>. Python executes the file as the top-level program, and its module name is set to <code>"__main__"</code>.</p></div>
+<div class="topic"><h3>REPL</h3><p>REPL means Read–Eval–Print Loop. Python reads an interactive statement, evaluates it, prints a representation of the result when appropriate, and waits for the next statement. It is useful for exploration and debugging.</p></div>
+<div class="topic"><h3>The <code>-m</code> switch</h3><p><code>python -m package.module</code> locates a module using Python's import mechanism and executes it as the main program. It is useful for packages and standard-library tools, for example <code>python -m http.server</code>. It generally makes package-relative imports work as expected because the module is executed in package context.</p></div>
+<div class="topic"><h3>The <code>if __name__ == "__main__":</code> guard</h3>
+<p>Every module gets a <code>__name__</code> variable. When run as the program entry point, it is <code>"__main__"</code>; when imported, it is normally the module's import name. The guard keeps command-line or demo behaviour from running during import.</p>
+<div class="code">def main():
+    print("Run the application")
+
+if __name__ == "__main__":
+    main()</div>
+<p><b>Interview trap:</b> the guard does not prevent the module from being imported. It only prevents the guarded block from running during a normal import.</p></div>
+</section>
+<section id="bytecode">
+<h2>4. Bytecode caching: <code>.pyc</code> and <code>__pycache__</code></h2>
+<p><span class="tag">Interview answer</span> CPython can cache compiled bytecode for imported modules in <code>__pycache__</code>. On a later import, it can avoid recompiling the source if the cache metadata says the bytecode is valid. This improves import startup time; it does not make the program's runtime logic execute as native machine code.</p>
+<ul>
+<li><code>__pycache__</code> is usually a directory beside the source module.</li>
+<li>A file such as <code>module.cpython-3xx.pyc</code> identifies the implementation/cache tag and Python version family.</li>
+<li>Cache validation commonly uses source metadata such as modification time and size, or a hash-based scheme.</li>
+<li>Bytecode caches are an optimisation. Python can regenerate them; they are not required source files.</li>
+<li>Top-level scripts are not normally cached in the same way as imported modules.</li>
+</ul>
+<div class="note"><b>Production note:</b> do not edit <code>.pyc</code> files manually or rely on them as a deployment artifact across Python implementations or incompatible versions. Deploy source/package artifacts and let the target interpreter manage its cache.</div>
+</section>
+<section id="implementations">
+<h2>5. Python implementations and free-threaded builds</h2>
+<table>
+<thead><tr><th>Implementation</th><th>What it is</th><th>Where it fits / caveat</th></tr></thead>
+<tbody>
+<tr><td><b>CPython</b></td><td>Reference and most widely used implementation, written mainly in C.</td><td>Default for most backend deployments; broadest package and extension compatibility.</td></tr>
+<tr><td><b>PyPy</b></td><td>Alternative implementation with a tracing JIT compiler.</td><td>Can speed up long-running pure-Python workloads; compatibility and performance vary by workload and C-extension usage.</td></tr>
+<tr><td><b>Jython</b></td><td>Python implementation targeting the Java platform/JVM.</td><td>Useful for Java integration, but Python language-version compatibility differs from current CPython.</td></tr>
+<tr><td><b>MicroPython</b></td><td>Small implementation designed for microcontrollers and constrained devices.</td><td>Not a drop-in replacement for desktop CPython; standard library and language support are constrained.</td></tr>
+</tbody></table>
+<div class="topic"><h3>GIL and free-threaded CPython</h3>
+<p>The traditional CPython Global Interpreter Lock (GIL) allows only one thread at a time to execute Python bytecode in a given interpreter. It simplifies aspects of object and memory management, but limits CPU-bound parallel execution with threads in the traditional build. Threads are still useful for I/O-bound work because the interpreter can release the GIL while waiting on I/O or in native code.</p>
+<p><b>Free-threaded build:</b> CPython provides an optional build configuration designed to run Python threads without the GIL. It changes internal synchronisation and can have performance or extension-compatibility trade-offs. It does not mean every Python program automatically becomes faster or race-free.</p>
+<div class="note"><b>Version-dependent:</b> free-threaded CPython was introduced experimentally in Python 3.13 and continued to evolve in later releases. Check the exact Python version, build configuration, third-party extension support, and deployment environment before making claims about production readiness. A GIL-disabled build may still enable the GIL if an extension requires it.</div>
+</div>
+</section>
+<section id="lifecycle">
+<h2>6. Python version lifecycle and release cadence</h2>
+<p><span class="tag">Interview answer</span> Python generally has a major feature release once a year. A feature release receives bug-fix releases during its active bug-fix period, then security-only maintenance, and finally reaches end of life. Teams should use a supported version and plan upgrades before security support ends.</p>
+<ul>
+<li><b>Feature release:</b> new language/runtime features and improvements; traditionally released annually.</li>
+<li><b>Bug-fix phase:</b> regular maintenance releases fix defects and regressions.</li>
+<li><b>Security phase:</b> security fixes continue, but ordinary bug fixes and feature work stop.</li>
+<li><b>End of life (EOL):</b> upstream maintenance ends; new security fixes are no longer provided by Python.org.</li>
+<li><b>Backend practice:</b> pin a supported runtime in CI/deployment, test dependencies against the target version, review release notes, and upgrade on a planned cadence.</li>
+</ul>
+<div class="note"><b>Current-version warning:</b> lifecycle dates and supported versions change. For an interview, explain the lifecycle model; for a specific “which versions are supported today?” question, verify the official Python status page rather than memorising dates.</div>
+</section>
+<section id="syntax">
+<h2>7. Syntax basics</h2>
+<div class="topic"><h3>Indentation and code blocks</h3>
+<p>Python uses indentation to define suites (blocks), rather than braces. A colon introduces a suite after statements such as <code>if</code>, <code>for</code>, <code>while</code>, <code>def</code>, and <code>class</code>. Use consistent indentation—PEP 8 recommends four spaces. Mixing tabs and spaces can cause <code>TabError</code> or confusing formatting.</p>
+<div class="code">if amount > 0:
+    print("Credit")
+    if amount > 100:
+        print("Large credit")
+else:
+    print("No credit")</div>
+<p>Indentation is syntactic, not merely visual. Two statements at different indentation levels belong to different suites.</p></div>
+<div class="topic"><h3>Keywords and soft keywords</h3>
+<p><b>Keywords</b> are reserved tokens with fixed grammatical meaning, such as <code>if</code>, <code>class</code>, <code>return</code>, and <code>try</code>; they cannot be used as ordinary identifiers. <b>Soft keywords</b> are words that act as keywords only in particular grammar contexts, so they can still be identifiers elsewhere. Examples include <code>match</code>, <code>case</code>, and <code>_</code> in structural pattern matching, plus <code>type</code> in the type-alias statement in modern Python.</p>
+<p>Use <code>keyword.kwlist</code> and <code>keyword.softkwlist</code> in the running interpreter to inspect that version's lists.</p></div>
+<div class="topic"><h3>Identifiers and PEP 8 naming</h3>
+<p>Identifiers name variables, functions, classes, modules, and other objects. They are case-sensitive, cannot start with a digit, and cannot be a hard keyword. Unicode identifiers are allowed, although plain ASCII is often clearer in shared code.</p>
+<table><tr><th>Style</th><th>Convention</th><th>Example</th></tr>
+<tr><td>Variables/functions</td><td>snake_case</td><td><code>account_balance</code>, <code>load_records()</code></td></tr>
+<tr><td>Classes/exceptions</td><td>CapWords</td><td><code>PaymentProcessor</code></td></tr>
+<tr><td>Constants</td><td>UPPER_SNAKE_CASE</td><td><code>MAX_RETRIES</code></td></tr>
+<tr><td>Internal implementation detail</td><td>Leading underscore</td><td><code>_cache</code></td></tr></table>
+<p>PEP 8 is a style guide, not a runtime enforcement mechanism.</p></div>
+<div class="topic"><h3>Comments and docstrings</h3>
+<p>A comment starts with <code>#</code> and is ignored by the parser as executable code. A docstring is a string literal placed as the first statement in a module, class, function, or method; Python stores it in the object's <code>__doc__</code> attribute. Use docstrings to describe purpose, arguments, return values, and relevant exceptions.</p>
+<div class="code">def calculate_fee(amount):
+    """Return the fee for a transaction amount."""
+    # Apply the standard fee rate.
+    return amount * 0.02</div>
+<p>A string elsewhere in a function is not automatically its docstring. Comments explain why or clarify non-obvious code; docstrings document the public interface.</p></div>
+</section>
+<section id="variables">
+<h2>8. Variables and assignment</h2>
+<div class="topic"><h3>Names, bindings, and references</h3>
+<p><span class="tag">Interview answer</span> In Python, a variable is a name bound to an object; it is not a box that permanently contains a typed value. Assignment binds a name to an object reference. Multiple names can refer to the same object, which matters when that object is mutable.</p>
+<div class="code">a = [10, 20]
+b = a
+b.append(30)
+print(a)  # [10, 20, 30]</div>
+<p><code>a</code> and <code>b</code> refer to the same list. Rebinding <code>b</code> later does not rebind <code>a</code>, but mutating the shared list is visible through both names.</p></div>
+<div class="topic"><h3>Multiple, chained, and unpacking assignment</h3>
+<ul>
+<li><b>Multiple assignment:</b> <code>x, y = 1, 2</code> assigns two targets.</li>
+<li><b>Chained assignment:</b> <code>a = b = []</code> binds both names to the same list object. It does not create two lists.</li>
+<li><b>Unpacking:</b> <code>first, second = pair</code> unpacks an iterable into targets. The number of items must match unless starred unpacking is used.</li>
+<li><b>Starred unpacking:</b> <code>head, *middle, tail = [1, 2, 3, 4]</code> gives <code>middle</code> a new list containing the remaining items.</li>
+<li><b>Swap:</b> <code>a, b = b, a</code> evaluates the right-hand side before assigning targets, so a temporary variable is unnecessary.</li>
+</ul>
+<div class="code">x, y = 10, 20
+left = right = []
+first, *rest = [1, 2, 3]
+x, y = y, x</div>
+<div class="note">Common trap: <code>a = b = []</code> creates one list shared by both names. Use <code>a, b = [], []</code> for two separate lists.</div></div>
+<div class="topic"><h3>Walrus operator <code>:=</code></h3>
+<p>The assignment expression assigns a value and returns that value as part of a larger expression. It is useful when a value is needed both for a test and later in the same expression or block.</p>
+<div class="code">if (count := len(records)) > 0:
+    print(f"Found {count} records")</div>
+<p>Unlike <code>=</code>, <code>:=</code> is an expression. Parentheses are required in some contexts to make precedence and scope clear. Do not use it just to compress code; readability wins.</p></div>
+<div class="topic"><h3><code>del</code> statement and name removal</h3>
+<p><code>del name</code> removes a name binding from the current namespace; it does not directly destroy the object. The object is reclaimed only when it is no longer reachable and implementation/runtime memory-management rules allow reclamation. <code>del items[0]</code> removes an item from a mutable sequence; <code>del obj.attr</code> deletes an attribute when permitted.</p>
+<div class="code">values = [1, 2, 3]
+alias = values
+del values
+print(alias)  # [1, 2, 3]</div>
+<p>Here the list remains alive because <code>alias</code> still refers to it. Accessing the deleted name <code>values</code> would raise <code>NameError</code> if it is not bound in an enclosing scope.</p></div>
+</section>
+<section id="operators">
+<h2>9. Operators and expressions</h2>
+<div class="topic"><h3>Comparison chaining and short-circuit logic</h3>
+<p>Python supports mathematical comparison chains. <code>a &lt; b &lt; c</code> behaves like <code>a &lt; b and b &lt; c</code>, except each middle expression is evaluated only once. The <code>and</code> and <code>or</code> operators short-circuit: they stop as soon as the result is known and return one of their operands, not necessarily a Boolean.</p>
+<div class="code">age = 25
+print(18 <= age < 60)       # True
+name = ""
+display = name or "Guest"   # "Guest"
+if records and records[0]:
+    print("First record exists")</div>
+<p><code>and</code> returns the first falsy operand, or the last operand if all are truthy. <code>or</code> returns the first truthy operand, or the last operand if all are falsy.</p>
+<p><b>Trap:</b> chained comparisons are not equivalent to writing <code>a &lt; b and b &lt; c</code> when <code>b</code> is an expression with side effects, because Python evaluates it only once in a chain.</p></div>
+<div class="topic"><h3>Membership and identity operators</h3>
+<ul>
+<li><code>in</code> / <code>not in</code> test membership. For a list, this is generally a linear scan; for a set or dictionary key lookup, average lookup is generally constant time.</li>
+<li><code>is</code> / <code>is not</code> test object identity: whether two references point to the same object.</li>
+<li><code>==</code> tests equality according to the object's equality implementation.</li>
+</ul>
+<div class="code">a = [1, 2]
+b = [1, 2]
+print(a == b)  # True
+print(a is b)  # False
+
+item = None
+if item is None:
+    print("Missing")</div>
+<p>Use <code>is None</code> for the singleton <code>None</code>. Do not use <code>is</code> to compare strings or numbers; apparent identity can be affected by implementation optimisations such as interning.</p></div>
+<div class="topic"><h3>Arithmetic, floor division, and modulo semantics</h3>
+<table><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>+</code>, <code>-</code>, <code>*</code></td><td>Add, subtract, multiply</td><td><code>7 * 3 == 21</code></td></tr>
+<tr><td><code>/</code></td><td>True division</td><td><code>7 / 2 == 3.5</code></td></tr>
+<tr><td><code>//</code></td><td>Floor division: rounds quotient down toward negative infinity</td><td><code>-7 // 2 == -4</code></td></tr>
+<tr><td><code>%</code></td><td>Modulo remainder; sign follows the divisor</td><td><code>-7 % 2 == 1</code></td></tr>
+<tr><td><code>**</code></td><td>Exponentiation</td><td><code>2 ** 3 == 8</code></td></tr></table>
+<p>For numeric operands, Python maintains the relationship <code>a == (a // b) * b + (a % b)</code> (subject to floating-point precision). The floor-division result is rounded down, not truncated toward zero.</p>
+<div class="note">For money, avoid binary floating-point arithmetic for exact decimal amounts. Use <code>decimal.Decimal</code> with an explicit precision/rounding policy.</div></div>
+<div class="topic"><h3>Bitwise operators and shifts</h3>
+<p>Bitwise operators work on integer bit representations (Python integers have arbitrary precision).</p>
+<table><tr><th>Operator</th><th>Meaning</th><th>Example</th></tr>
+<tr><td><code>&amp;</code></td><td>Bitwise AND</td><td><code>6 &amp; 3 == 2</code></td></tr>
+<tr><td><code>|</code></td><td>Bitwise OR</td><td><code>6 | 3 == 7</code></td></tr>
+<tr><td><code>^</code></td><td>Bitwise XOR</td><td><code>6 ^ 3 == 5</code></td></tr>
+<tr><td><code>~</code></td><td>Bitwise inversion</td><td><code>~5 == -6</code></td></tr>
+<tr><td><code>&lt;&lt;</code></td><td>Left shift</td><td><code>3 &lt;&lt; 1 == 6</code></td></tr>
+<tr><td><code>&gt;&gt;</code></td><td>Right shift</td><td><code>8 &gt;&gt; 1 == 4</code></td></tr></table>
+<p>For non-negative integers, left shift by <code>n</code> is equivalent to multiplying by <code>2**n</code>; right shift is similar to floor division by <code>2**n</code>. Negative values follow Python's signed integer semantics, so do not assume a fixed-width hardware representation.</p>
+<p>Common backend use: bit flags and permission masks, but use named constants or <code>enum.IntFlag</code> to keep code understandable.</p></div>
+<div class="topic"><h3>Operator precedence and augmented assignment</h3>
+<p>Precedence determines grouping when parentheses are absent. A simplified high-to-low order is: grouping/calls/indexing/attribute access → <code>**</code> → unary <code>+ - ~</code> → <code>* @ / // %</code> → <code>+ -</code> → shifts → <code>&amp;</code> → <code>^</code> → <code>|</code> → comparisons/identity/membership → <code>not</code> → <code>and</code> → <code>or</code> → conditional expression → <code>lambda</code> → assignment expression.</p>
+<p><code>**</code> is right-associative: <code>2 ** 3 ** 2</code> means <code>2 ** (3 ** 2)</code>. Use parentheses whenever they improve clarity.</p>
+<p><b>Augmented assignment</b> combines an operation and assignment: <code>x += 1</code>, <code>items += [3]</code>. It is not always identical to <code>x = x + 1</code>: in-place-capable objects may mutate themselves through methods such as <code>__iadd__</code>, while ordinary addition may create a new object.</p>
+<div class="code">a = [1, 2]
+b = a
+a += [3]       # commonly mutates the same list
+print(b)       # [1, 2, 3]
+
+x = 10
+x *= 2         # x becomes 20</div>
+</div>
+</section>
+<section id="quick">
+<h2>10. Fast interview comparisons</h2>
+<table>
+<tr><th>Question</th><th>Correct distinction</th></tr>
+<tr><td>Dynamic vs interpreted?</td><td>Dynamic typing is about when/how types are associated and checked. Interpreted/compiled is about how code is translated and executed. They are independent dimensions.</td></tr>
+<tr><td>Bytecode vs machine code?</td><td>Bytecode is an instruction format for a virtual machine; machine code is executed directly by a CPU.</td></tr>
+<tr><td><code>==</code> vs <code>is</code>?</td><td>Equality vs identity.</td></tr>
+<tr><td><code>=</code> vs <code>:=</code>?</td><td>Assignment statement vs assignment expression that also yields a value.</td></tr>
+<tr><td><code>/</code> vs <code>//</code>?</td><td>True division vs floor division.</td></tr>
+<tr><td><code>del x</code> vs object destruction?</td><td>Deletes a name binding; the object may remain alive through other references.</td></tr>
+<tr><td>Comment vs docstring?</td><td>Comment is ignored explanatory text; docstring is a string literal stored as documentation metadata when placed first in a scope.</td></tr>
+<tr><td>GIL vs thread safety?</td><td>The GIL is an interpreter-level execution lock in traditional CPython. It does not make multi-step application logic automatically thread-safe.</td></tr>
+</table>
+</section>
+<section id="questions">
+<h2>11. Interview questions to practise</h2>
+<h3>Basic</h3>
+<ol>
+<li><b>Is Python interpreted or compiled?</b><br>CPython compiles source into bytecode, then its virtual machine executes that bytecode. So “interpreted” is a practical description, but Python has a compilation stage too.<br><span class="small">Testing: whether you understand the execution pipeline.</span></li>
+<li><b>What does dynamically typed mean?</b><br>Types belong to objects, not permanently to variable names. A name can refer to an integer now and a string later.<br><span class="small">Testing: names versus objects.</span></li>
+<li><b>What is strong typing?</b><br>Python generally does not silently coerce unrelated types in operations where that would be unsafe or ambiguous. For example, adding a string and an integer raises a type error.<br><span class="small">Testing: strong versus dynamic typing.</span></li>
+<li><b>What is Python bytecode?</b><br>It is an intermediate instruction format stored in code objects. CPython's virtual machine executes it; it is not ordinary native CPU machine code.<br><span class="small">Testing: runtime internals.</span></li>
+<li><b>What is the purpose of <code>__main__</code>?</b><br>It identifies the module being executed as the program entry point. A main guard lets a file be run directly without executing that block when the file is imported.<br><span class="small">Testing: module execution and imports.</span></li>
+<li><b>Why does Python create <code>__pycache__</code>?</b><br>It stores cached bytecode for imported modules. A valid cache can reduce compilation work on later imports.<br><span class="small">Testing: import performance.</span></li>
+<li><b>What is the difference between a comment and a docstring?</b><br>A comment is explanatory source text beginning with <code>#</code>. A docstring is a string literal at the start of a module, class, or function and is available through <code>__doc__</code>.<br><span class="small">Testing: documentation conventions and language behaviour.</span></li>
+<li><b>What is the difference between <code>is</code> and <code>==</code>?</b><br><code>==</code> compares values according to equality rules. <code>is</code> checks whether two references identify the same object; use it for singleton checks such as <code>None</code>.<br><span class="small">Testing: object identity.</span></li>
+</ol>
+<h3>Tricky follow-ups</h3>
+<ol>
+<li><b>If Python is dynamically typed, why does <code>"1" + 1</code> fail?</b><br>Dynamic typing does not mean weak typing. Python determines types at runtime but still rejects operations between incompatible types unless conversion is explicit.<br><span class="small">Interviewer is really testing: whether you separate dynamic typing from coercion rules.</span></li>
+<li><b>Does deleting a variable delete the object?</b><br>No. <code>del</code> removes that name binding. The object remains if another name, container, or runtime reference still points to it.<br><span class="small">Interviewer is really testing: reference semantics and object lifetime.</span></li>
+<li><b>Are <code>a = b = []</code> and <code>a, b = [], []</code> equivalent?</b><br>No. Chained assignment binds both names to the same list. The second form creates two distinct list objects.<br><span class="small">Interviewer is really testing: aliasing and mutable objects.</span></li>
+<li><b>Does the GIL make my code thread-safe?</b><br>No. It does not protect an entire business operation made of multiple steps. Shared state may still need locks, queues, transactions, or another coordination strategy.<br><span class="small">Interviewer is really testing: concurrency correctness rather than memorised GIL facts.</span></li>
+<li><b>Is <code>a += b</code> always the same as <code>a = a + b</code>?</b><br>No. Augmented assignment may call an in-place operation and mutate the existing object. Normal addition may create a new object and rebind the name.<br><span class="small">Interviewer is really testing: mutability and operator overloading.</span></li>
+<li><b>Why is <code>-7 // 2</code> equal to <code>-4</code>, not <code>-3</code>?</b><br>Python floor division rounds toward negative infinity. Truncation toward zero would produce a different result, but that is not Python's floor-division rule.<br><span class="small">Interviewer is really testing: precise arithmetic semantics.</span></li>
+</ol>
+</section>
+<section id="connections">
+<h2>12. How these topics connect</h2>
+<ul>
+<li><b>Depends on:</b> object model and references — needed to understand names, assignment, identity, and mutation.</li>
+<li><b>Depends on:</b> basic memory management — helps explain why <code>del</code> removes a binding rather than guaranteeing immediate object destruction.</li>
+<li><b>Depends on:</b> parsing and grammar — explains indentation, keywords, expressions, and the AST compilation stage.</li>
+<li><b>Leads to:</b> functions and scope — names, bindings, and <code>__main__</code> become essential when modules and functions interact.</li>
+<li><b>Leads to:</b> imports and packaging — bytecode caches, module execution, and the <code>-m</code> switch matter in real applications.</li>
+<li><b>Leads to:</b> concurrency — GIL behaviour, shared references, and augmented assignment matter when threads share mutable state.</li>
+</ul>
+</section>
+<section id="work">
+<h2>13. Relate it to backend experience</h2>
+<p>When discussing these fundamentals, connect them to API request handling and ingestion jobs: explain how Python modules are launched in containers or scheduled jobs, how imports and bytecode caching affect startup, and why shared mutable state or assumptions about the GIL can create concurrency bugs in workers.</p>
+</section>
+<section id="selftest">
+<h2>14. Quick self-test</h2>
+<p class="small">Try answering before expanding each answer.</p>
+<details><summary>1. Is Python both compiled and interpreted?</summary><p>In CPython, source is compiled to bytecode and the virtual machine executes it. The exact implementation strategy differs across Python implementations.</p></details>
+<details><summary>2. What does <code>is</code> check?</summary><p>Object identity: whether both expressions refer to the same object.</p></details>
+<details><summary>3. Why can two names see the same list mutation?</summary><p>Because both names can be bound to the same mutable list object.</p></details>
+<details><summary>4. What does <code>del x</code> guarantee?</summary><p>It removes the binding for <code>x</code> in the relevant namespace. It does not guarantee that the object is destroyed.</p></details>
+<details><summary>5. What is the key difference between <code>//</code> and truncating division?</summary><p>Floor division rounds down toward negative infinity; truncating division rounds toward zero.</p></details>
+</section>
+<section id="recap">
+<h2>15. Recap in five points</h2>
+<ul>
+<li>Python is dynamically and strongly typed; CPython compiles source to bytecode and executes it in a virtual machine.</li>
+<li>Names bind to objects. Assignment can create aliases, and mutation is visible through every reference to the same object.</li>
+<li>Indentation defines blocks; hard keywords are reserved, while soft keywords are context-sensitive.</li>
+<li><code>==</code> checks equality, <code>is</code> checks identity, and <code>del</code> removes a binding rather than guaranteeing object destruction.</li>
+<li>Know implementation and version differences: CPython is the common default, the GIL is not a thread-safety guarantee, and lifecycle details must be checked against the current release status.</li>
+</ul>
+</section>
+<p class="small">Revision note: Python behaviour can vary by implementation and version. Verify version-specific claims against the official documentation for the interpreter used in your target environment.</p>
+</main>
+</body>
+</html>

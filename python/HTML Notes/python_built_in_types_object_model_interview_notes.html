@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Built-in Types and Object Model — Interview Revision</title>
+<style>
+:root{--ink:#172033;--muted:#596579;--line:#dce2ea;--soft:#f4f7fb;--accent:#2457a7;--code:#101827;--codeink:#e8eef8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:16px/1.58 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{padding:34px 22px 25px;background:#f5f8fc;border-bottom:1px solid var(--line)}.wrap{max-width:1050px;margin:auto}h1{font-size:clamp(27px,4vw,38px);line-height:1.15;margin:0 0 8px}header p{color:var(--muted);margin:0;max-width:800px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}nav a{font-size:13px;color:var(--accent);text-decoration:none;border:1px solid var(--line);padding:5px 10px;border-radius:20px;background:white}
+main{max-width:1050px;margin:auto;padding:24px 22px 60px}section{padding:24px 0;border-bottom:1px solid var(--line);scroll-margin-top:12px}h2{font-size:23px;margin:0 0 14px}h3{font-size:17px;margin:22px 0 7px}p{margin:7px 0}ul,ol{padding-left:22px;margin:7px 0}li{margin:4px 0}.topic{padding:13px 15px;margin:12px 0;border:1px solid var(--line);border-radius:10px}.topic h3{margin:0 0 6px}.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#345b91;background:#edf3fb;padding:2px 7px;border-radius:4px;margin-right:6px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;background:#eef1f5;padding:1px 4px;border-radius:4px}.code{background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:9px;overflow-x:auto;white-space:pre;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.note{background:#fff8e8;border-left:3px solid #d99a27;padding:10px 13px;margin:12px 0;color:#554321}.good{background:#eff8f2;border-left:3px solid #3b8c5a;padding:10px 13px;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}.small{color:var(--muted);font-size:13px}
+@media(max-width:650px){main{padding:16px}header{padding:26px 16px}table{font-size:12px}th,td{padding:7px}.code{font-size:12px}}
+@media print{body{font-size:11pt;color:#000}header{background:white;padding:0 0 14px}nav{display:none}main{max-width:none;padding:0}section{break-inside:avoid;padding:15px 0}h2{font-size:17pt}h3{font-size:12pt}.topic{break-inside:avoid}.code{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f2f2;color:#111;border:1px solid #ccc}.note{background:#fff}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Python Built-in Types and the Object Model</h1>
+<p>Interview revision notes covering object identity, mutability, truthiness, special singleton values, numeric behaviour, and exact arithmetic.</p>
+<nav><a href="#object-model">Object model</a><a href="#mutability">Mutability</a><a href="#truthiness">Truthiness</a><a href="#conversion">Conversion</a><a href="#special">Special values</a><a href="#numbers">Numbers</a><a href="#exact">Exact arithmetic</a><a href="#bool">Bool and numeric tower</a><a href="#questions">Interview questions</a></nav>
+</div></header>
+<main>
+<section id="object-model">
+<h2>1. Object identity, type, and value</h2>
+<p><span class="tag">30-second answer</span> In Python, everything you work with is an object. Every object has an identity, a type, and a value. Identity tells us which object it is, type tells us what kind of object it is and what operations it supports, and value is the data it represents.</p>
+<ul>
+<li><b>Identity:</b> the object's identity for its lifetime. The <code>is</code> operator checks whether two references point to the same object. <code>id(obj)</code> returns an integer identity value that is unique and constant during that object's lifetime; CPython commonly uses the memory address, but that is an implementation detail.</li>
+<li><b>Type:</b> the object's class/type, inspected with <code>type(obj)</code>. It determines supported behaviour, methods, and operator implementations.</li>
+<li><b>Value:</b> the data represented by the object. For example, the value of <code>42</code> is the integer 42.</li>
+</ul>
+<div class="code">a = [10, 20]
+b = a
+c = [10, 20]
+
+print(a is b)       # True
+print(a is c)       # False
+print(a == c)       # True
+print(type(a))      # <class 'list'>
+print(id(a) == id(b))  # True</div>
+<p><b>What happens:</b> <code>b = a</code> creates another name for the same list. <code>c</code> creates a separate list with equal contents. Therefore, <code>a</code> and <code>c</code> are equal in value but have different identities.</p>
+<div class="note"><b>Interview trap:</b> never say that <code>id()</code> is always a memory address. That is commonly true in CPython, but the language guarantee is only an identity value unique during the object's lifetime.</div>
+</section>
+
+<section id="mutability">
+<h2>2. Mutability and hashability</h2>
+<div class="topic">
+<h3>Mutability</h3>
+<p>An object is mutable if its state can change after it is created. An immutable object cannot have its value changed after creation; an operation that appears to modify it creates or returns another object instead.</p>
+<table><tr><th>Usually mutable</th><th>Usually immutable</th></tr>
+<tr><td><code>list</code>, <code>dict</code>, <code>set</code>, most user-defined instances</td><td><code>int</code>, <code>float</code>, <code>bool</code>, <code>str</code>, <code>tuple</code>, <code>frozenset</code>, <code>bytes</code></td></tr></table>
+<div class="code">x = [1, 2]
+y = x
+x.append(3)
+print(y)       # [1, 2, 3]
+
+p = "cat"
+q = p
+p = p + "s"
+print(q)       # cat
+print(p)       # cats</div>
+<p>The list was mutated, so both names observe the change. String concatenation creates a new string and rebinds <code>p</code>; <code>q</code> remains bound to the original string.</p>
+<p><b>Important nuance:</b> a tuple is immutable as a container, but it can contain a mutable object. The referenced object can still change.</p>
+<div class="code">items = ([1, 2], "fixed")
+items[0].append(3)
+print(items)   # ([1, 2, 3], 'fixed')
+# items[0] = []  -> TypeError</div>
+</div>
+<div class="topic">
+<h3>Hashability</h3>
+<p>An object is hashable if it has a hash value that remains constant during its lifetime and can be compared for equality. Hashable objects can be dictionary keys and set members.</p>
+<ul>
+<li>Immutable built-in values such as integers, strings, and bytes are hashable.</li>
+<li>Tuples are hashable only if every element inside them is hashable.</li>
+<li>Lists, dictionaries, and sets are unhashable because they are mutable.</li>
+<li>A custom class is normally hashable by identity unless it defines equality in a way that disables hashing. If it defines <code>__eq__</code> without a compatible <code>__hash__</code>, Python generally makes it unhashable.</li>
+</ul>
+<div class="code">valid = {(1, "INR"): "payment"}
+# invalid = {[1, 2]: "payment"}  # TypeError: unhashable type: 'list'
+
+print(hash("python"))  # integer; exact value varies by process</div>
+<p>Dictionary lookup uses the hash to find a candidate location, then equality to distinguish keys that may share a hash. Equal objects must have equal hashes; unequal objects may still have the same hash.</p>
+<div class="note"><b>Production gotcha:</b> do not make a dictionary key's hash depend on mutable fields. If the key changes in a way that changes its hash after insertion, lookups can fail in surprising ways.</div>
+</div>
+</section>
+
+<section id="truthiness">
+<h2>3. Truthiness and falsy values</h2>
+<p><span class="tag">30-second answer</span> Python evaluates objects in Boolean contexts such as <code>if</code> and <code>while</code>. An object is false if its <code>__bool__()</code> returns <code>False</code>, or if it has no <code>__bool__()</code> and its <code>__len__()</code> returns zero. Otherwise, it is true.</p>
+<p>Common falsy values:</p>
+<ul>
+<li><code>False</code> and <code>None</code></li>
+<li>Numeric zero: <code>0</code>, <code>0.0</code>, <code>0j</code></li>
+<li>Empty containers/sequences: <code>''</code>, <code>[]</code>, <code>()</code>, <code>{}</code>, <code>set()</code>, <code>frozenset()</code></li>
+<li>Other empty built-in values, such as <code>range(0)</code></li>
+</ul>
+<div class="code">records = []
+
+if not records:
+    print("No records")       # No records
+
+name = ""
+display_name = name or "Guest"
+print(display_name)           # Guest</div>
+<p><b>Important:</b> <code>or</code> returns an operand, not a forced Boolean. In the example it returns the string <code>"Guest"</code>.</p>
+<div class="note"><b>Backend gotcha:</b> do not use <code>if amount:</code> when zero is a valid business value and must be distinguished from missing data. Use an explicit check such as <code>if amount is not None:</code>.</div>
+<p>Custom objects can define truthiness:</p>
+<div class="code">class Batch:
+    def __init__(self, records):
+        self.records = records
+
+    def __len__(self):
+        return len(self.records)
+
+batch = Batch([])
+print(bool(batch))  # False</div>
+</section>
+
+<section id="conversion">
+<h2>4. Type conversion and casting</h2>
+<p><span class="tag">30-second answer</span> Type conversion creates a value of another type. Python supports explicit conversion through constructors such as <code>int()</code>, <code>float()</code>, <code>str()</code>, <code>list()</code>, and <code>tuple()</code>. Some operations also perform implicit numeric promotion, but Python does not automatically convert every incompatible pair.</p>
+<div class="topic">
+<h3>Explicit conversion</h3>
+<div class="code">int("42")          # 42
+float("3.14")      # 3.14
+str(100)           # '100'
+list("abc")        # ['a', 'b', 'c']
+tuple([1, 2])      # (1, 2)
+set([1, 1, 2])     # {1, 2}</div>
+<p>Conversion can fail. For example, <code>int("hello")</code> raises <code>ValueError</code>, and <code>int(None)</code> raises <code>TypeError</code>.</p>
+</div>
+<div class="topic">
+<h3>Implicit conversion / numeric promotion</h3>
+<p>Python can promote numeric operands to a common type for arithmetic. For example, an integer combined with a float normally produces a float.</p>
+<div class="code">result = 5 + 2.5
+print(result)        # 7.5
+print(type(result))  # <class 'float'>
+
+# This is not allowed:
+# "5" + 2             # TypeError</div>
+<p>Do not confuse this with general automatic casting. Python deliberately rejects many mixed-type operations.</p>
+</div>
+<div class="note"><b>Production gotcha:</b> parsing untrusted input should handle <code>ValueError</code> and <code>TypeError</code>. Also validate ranges and business rules after conversion; successful conversion does not mean the input is valid for your application.</div>
+</section>
+
+<section id="special">
+<h2>5. <code>None</code>, <code>NotImplemented</code>, and <code>Ellipsis</code></h2>
+<div class="topic">
+<h3><code>None</code></h3>
+<p><code>None</code> is the sole instance of <code>NoneType</code>. It commonly represents the absence of a value, a missing result, or an optional value. A function with no explicit <code>return</code> returns <code>None</code>.</p>
+<div class="code">result = None
+print(result is None)  # True
+
+def log_event():
+    print("logged")
+
+value = log_event()    # prints logged
+print(value)           # None</div>
+<p>Use <code>is None</code>, not <code>== None</code>, for the standard absence check.</p>
+</div>
+<div class="topic">
+<h3><code>NotImplemented</code></h3>
+<p><code>NotImplemented</code> is a special singleton used by certain special methods, especially rich comparison and binary arithmetic methods, to say: “I do not support this operation for these operand types; let Python try the reflected operation or fallback behaviour.” It is not the same as <code>NotImplementedError</code>.</p>
+<div class="code">class Amount:
+    def __init__(self, value):
+        self.value = value
+
+    def __add__(self, other):
+        if isinstance(other, Amount):
+            return Amount(self.value + other.value)
+        return NotImplemented</div>
+<p>Returning <code>NotImplemented</code> allows Python to try the other operand's reflected method where applicable. If no implementation supports the operation, Python usually raises <code>TypeError</code>.</p>
+<p><b>Do not:</b> return <code>NotImplemented</code> from an ordinary application function to mean “not implemented yet”. Raise <code>NotImplementedError</code> when deliberately marking an unfinished method.</p>
+</div>
+<div class="topic">
+<h3><code>Ellipsis</code> (<code>...</code>)</h3>
+<p><code>Ellipsis</code> is a built-in singleton represented by <code>...</code>. It has no general control-flow meaning in ordinary Python code. It is commonly used as a placeholder in stubs and as a special indexing marker in libraries that support multidimensional arrays.</p>
+<div class="code">def future_function():
+    ...
+
+print(... is Ellipsis)  # True</div>
+<p>In a function body, <code>...</code> is an expression statement; it does not implement the function or raise an error.</p>
+</div>
+</section>
+
+<section id="sentinels">
+<h2>6. Singletons and sentinel values</h2>
+<p>A singleton is an object for which a program or runtime uses one shared instance. Python has important built-in singletons such as <code>None</code>, <code>True</code>, <code>False</code>, <code>NotImplemented</code>, and <code>Ellipsis</code>. A sentinel is a distinctive value used to represent a special state, often one that cannot be confused with valid user data.</p>
+<div class="topic">
+<h3>Why use a sentinel?</h3>
+<p>Sometimes <code>None</code> is a valid argument value, so it cannot also mean “argument was not supplied”. Use a unique object as a default sentinel.</p>
+<div class="code">MISSING = object()
+
+def create_user(name, nickname=MISSING):
+    if nickname is MISSING:
+        nickname = name
+    return {"name": name, "nickname": nickname}
+
+print(create_user("Asha"))
+# {'name': 'Asha', 'nickname': 'Asha'}
+
+print(create_user("Asha", None))
+# {'name': 'Asha', 'nickname': None}</div>
+<p>The sentinel distinguishes “argument omitted” from “argument explicitly supplied as <code>None</code>”. Check it with <code>is</code> because the sentinel is a unique object.</p>
+</div>
+<div class="topic">
+<h3>Common sentinel choices</h3>
+<ul>
+<li><code>None</code> — suitable when it cannot also be a valid domain value.</li>
+<li><code>object()</code> — creates a unique identity-based marker for internal use.</li>
+<li>A named enum member — useful when several explicit states must be represented and readable.</li>
+</ul>
+<div class="note"><b>Gotcha:</b> a plain <code>object()</code> sentinel is not automatically suitable for persistence or cross-process communication. If it must be serialised, transmitted, or reconstructed, define an explicit representation or use a stable enum/string value.</div>
+</div>
+</section>
+
+<section id="numbers">
+<h2>7. Numbers: <code>int</code>, <code>float</code>, and <code>complex</code></h2>
+<div class="topic">
+<h3><code>int</code>: arbitrary precision</h3>
+<p>Python integers have arbitrary precision, limited mainly by available memory. They do not overflow at a fixed 32-bit or 64-bit boundary like many machine integer types. Very large integers remain exact, although operations become more expensive as numbers grow.</p>
+<div class="code">n = 10 ** 100
+print(n > 0)          # True
+print(len(str(n)))    # 101</div>
+</div>
+<div class="topic">
+<h3><code>float</code>: finite precision</h3>
+<p>Python's built-in <code>float</code> is typically implemented as a C double using IEEE 754 binary floating-point. Many decimal fractions cannot be represented exactly in binary, so small rounding errors can appear.</p>
+<div class="code">print(0.1 + 0.2)
+# 0.30000000000000004
+
+print((0.1 + 0.2) == 0.3)
+# False</div>
+<p>Use <code>math.isclose(a, b)</code> for approximate comparisons where a tolerance is appropriate. Floats are suitable for many scientific and measurement calculations, but not ideal for exact decimal currency amounts.</p>
+</div>
+<div class="topic">
+<h3><code>complex</code>: real and imaginary parts</h3>
+<p>Complex numbers have a real and an imaginary component. Python uses <code>j</code> for the imaginary unit.</p>
+<div class="code">z = 3 + 4j
+print(z.real)   # 3.0
+print(z.imag)   # 4.0
+print(abs(z))   # 5.0</div>
+<p>Complex numbers are useful in signal processing, electrical engineering, and mathematical computation. They cannot be ordered with normal comparisons such as <code>&lt;</code> or <code>&gt;</code>.</p>
+</div>
+</section>
+
+<section id="exact">
+<h2>8. <code>Decimal</code> and <code>Fraction</code> for exact arithmetic</h2>
+<div class="topic">
+<h3><code>decimal.Decimal</code></h3>
+<p><code>Decimal</code> represents decimal values using a decimal coefficient and exponent, with arithmetic controlled by a context such as precision and rounding. It is useful when decimal representation and rounding rules matter, especially in financial calculations.</p>
+<div class="code">from decimal import Decimal
+
+a = Decimal("0.1")
+b = Decimal("0.2")
+print(a + b)          # 0.3
+
+price = Decimal("19.99")
+tax = Decimal("0.18")
+print(price * tax)    # 3.5982</div>
+<p>Create decimals from strings when the decimal text is the intended value. <code>Decimal(0.1)</code> imports the existing binary float approximation, not the exact decimal fraction 0.1.</p>
+<div class="note"><b>Banking-system answer:</b> Decimal avoids binary representation surprises, but it does not decide your currency rules. You must still define scale, quantisation, rounding mode, precision, and when rounding occurs.</div>
+</div>
+<div class="topic">
+<h3><code>fractions.Fraction</code></h3>
+<p><code>Fraction</code> represents a rational number as an exact numerator and denominator, reduced to lowest terms. It is useful when exact fractional arithmetic is needed.</p>
+<div class="code">from fractions import Fraction
+
+a = Fraction(1, 10)
+b = Fraction(2, 10)
+
+print(a + b)          # 3/10
+print(Fraction(1, 3) + Fraction(1, 6))
+# 1/2</div>
+<p>Construct fractions from integers or strings for predictable exact values. Constructing one from a float captures the exact rational value of that binary float, which may be surprising.</p>
+</div>
+<table><tr><th>Type</th><th>Representation</th><th>Best suited for</th><th>Watch out for</th></tr>
+<tr><td><code>int</code></td><td>Exact integer, arbitrary precision</td><td>Counts, IDs used numerically, whole units</td><td>Memory and computation cost for huge values</td></tr>
+<tr><td><code>float</code></td><td>Binary floating-point approximation</td><td>Scientific and measurement calculations</td><td>Rounding and representation error</td></tr>
+<tr><td><code>Decimal</code></td><td>Decimal arithmetic with context</td><td>Money and decimal business rules</td><td>Context and rounding policy must be explicit</td></tr>
+<tr><td><code>Fraction</code></td><td>Exact rational numerator/denominator</td><td>Ratios and exact fractional maths</td><td>Numerators/denominators can grow large</td></tr>
+<tr><td><code>complex</code></td><td>Real + imaginary components</td><td>Engineering and complex maths</td><td>No normal ordering comparisons</td></tr></table>
+</section>
+
+<section id="bool">
+<h2>9. <code>bool</code> as an <code>int</code> subclass and the numeric tower</h2>
+<p><span class="tag">30-second answer</span> In Python, <code>bool</code> is a subclass of <code>int</code>. Its two instances, <code>True</code> and <code>False</code>, behave numerically as 1 and 0 in arithmetic. This is part of Python's numeric type hierarchy, but code should normally treat booleans as logical values rather than numbers.</p>
+<div class="code">print(isinstance(True, int))  # True
+print(True + True)            # 2
+print(False * 10)             # 0
+print(int(True))              # 1</div>
+<p><b>Why this matters:</b> a Boolean can accidentally pass an integer check. For example, <code>isinstance(True, int)</code> is true. If an API must reject booleans where an integer is expected, use <code>type(value) is int</code> or an explicit Boolean exclusion.</p>
+<div class="code">def is_integer_count(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+print(is_integer_count(True))  # False
+print(is_integer_count(5))     # True</div>
+<div class="topic">
+<h3>Numeric tower</h3>
+<p>The abstract numeric tower is described by the <code>numbers</code> module. It provides categories such as <code>Number</code>, <code>Complex</code>, <code>Real</code>, <code>Rational</code>, and <code>Integral</code>. These are abstract base classes that describe numeric capabilities and relationships; they are not simply a list of concrete built-in types.</p>
+<ul>
+<li><code>int</code> is an <code>Integral</code>, <code>Rational</code>, <code>Real</code>, and <code>Complex</code> in the numeric tower.</li>
+<li><code>float</code> is a <code>Real</code> and <code>Complex</code>.</li>
+<li><code>complex</code> is a <code>Complex</code>.</li>
+<li><code>bool</code> is an <code>int</code> subclass, so it is also in the integral numeric hierarchy.</li>
+</ul>
+<div class="code">import numbers
+
+print(isinstance(10, numbers.Integral))  # True
+print(isinstance(2.5, numbers.Real))     # True
+print(isinstance(2 + 3j, numbers.Complex)) # True</div>
+<p><code>Decimal</code> and <code>Fraction</code> have their own interoperability details; do not assume every numeric type mixes freely with every other one. For example, <code>Decimal</code> and <code>float</code> arithmetic generally requires explicit conversion.</p>
+</div>
+</section>
+
+<section id="comparisons">
+<h2>10. Quick comparison table</h2>
+<table>
+<tr><th>Concepts</th><th>Difference to remember</th></tr>
+<tr><td>Identity vs equality</td><td><code>is</code> asks whether it is the same object; <code>==</code> asks whether values compare equal.</td></tr>
+<tr><td>Mutable vs immutable</td><td>Mutable objects can change state; immutable objects cannot be changed after creation.</td></tr>
+<tr><td>Mutable vs unhashable</td><td>Most mutable built-ins are unhashable, but mutability and hashability are separate concepts. A custom immutable object can be hashable if it implements the hash/equality contract correctly.</td></tr>
+<tr><td>Hash vs equality</td><td>Equal objects must have equal hashes. Equal hashes do not prove objects are equal.</td></tr>
+<tr><td><code>None</code> vs <code>NotImplemented</code></td><td><code>None</code> represents absence; <code>NotImplemented</code> tells Python an operator implementation does not handle the operand combination.</td></tr>
+<tr><td><code>NotImplemented</code> vs <code>NotImplementedError</code></td><td>The first is a special return value used by the data model; the second is an exception for intentionally unimplemented functionality.</td></tr>
+<tr><td><code>float</code> vs <code>Decimal</code></td><td>Binary approximate arithmetic vs decimal arithmetic with explicit context and rounding.</td></tr>
+<tr><td><code>Decimal</code> vs <code>Fraction</code></td><td>Decimal representation suited to decimal business rules vs exact rational fractions.</td></tr>
+<tr><td><code>bool</code> vs <code>int</code></td><td><code>bool</code> is a subclass of <code>int</code>, but semantically represents truth values.</td></tr>
+</table>
+</section>
+
+<section id="questions">
+<h2>11. Interview questions</h2>
+<h3>Basic questions</h3>
+<ol>
+<li><b>What are the three properties of a Python object?</b><br>Every object has identity, type, and value. Identity distinguishes the object, type defines its behaviour, and value is the data it represents.<br><span class="small">Interviewer is really testing: understanding of Python's object model.</span></li>
+<li><b>What is the difference between mutable and immutable objects?</b><br>A mutable object's state can change after creation. An immutable object's value cannot change; operations that appear to modify it produce another object or value.<br><span class="small">Interviewer is really testing: object references and side effects.</span></li>
+<li><b>What does hashable mean in Python?</b><br>A hashable object has a stable hash value during its lifetime and supports equality comparison. It can be used as a dictionary key or set member.<br><span class="small">Interviewer is really testing: dictionary and set internals.</span></li>
+<li><b>What are falsy values?</b><br>Falsy values evaluate to false in a Boolean context. Common examples are None, False, numeric zero, and empty containers or strings.<br><span class="small">Interviewer is really testing: Boolean evaluation rules.</span></li>
+<li><b>What is the difference between None and NotImplemented?</b><br>None represents absence of a value. NotImplemented is a special return value from certain operator methods that asks Python to try another supported implementation or fallback.<br><span class="small">Interviewer is really testing: special methods and the data model.</span></li>
+<li><b>Why use Decimal instead of float for money?</b><br>Float stores binary approximations, so many decimal fractions are not exact. Decimal supports decimal arithmetic and explicit rounding rules, which are important for financial calculations.<br><span class="small">Interviewer is really testing: numerical correctness in business systems.</span></li>
+<li><b>What is arbitrary precision in Python integers?</b><br>Python integers can grow beyond fixed 32-bit or 64-bit limits, subject mainly to available memory. They do not normally overflow at a fixed machine integer boundary.<br><span class="small">Interviewer is really testing: built-in numeric implementation.</span></li>
+<li><b>Why is bool a subclass of int?</b><br>Python models False and True as integer-like values 0 and 1 for compatibility and convenience. That means Boolean values can pass integer checks, so validation sometimes needs to exclude bool explicitly.<br><span class="small">Interviewer is really testing: inheritance and edge cases in validation.</span></li>
+</ol>
+<h3>Tricky follow-up questions</h3>
+<ol>
+<li><b>Can a tuple be mutable?</b><br>The tuple's slots cannot be reassigned, so the tuple container is immutable. But it can hold a reference to a mutable object, and that referenced object can still change.<br><span class="small">Interviewer is really testing: shallow immutability versus deep immutability.</span></li>
+<li><b>If two objects have the same hash, are they equal?</b><br>No. Hash collisions are allowed. The dictionary uses equality checks as well as hashes to distinguish keys.<br><span class="small">Interviewer is really testing: hash table behaviour and collision handling.</span></li>
+<li><b>Can an immutable object be unhashable?</b><br>Yes. Immutability alone does not guarantee hashability. For example, a tuple containing a list is unhashable because the list is unhashable.<br><span class="small">Interviewer is really testing: difference between immutability and hashability.</span></li>
+<li><b>Why should we use <code>is None</code> instead of <code>== None</code>?</b><br>None is a singleton, so identity is the precise check. Equality can be customised by user-defined objects and may produce surprising behaviour.<br><span class="small">Interviewer is really testing: identity and overloaded equality.</span></li>
+<li><b>What is the difference between <code>Decimal("0.1")</code> and <code>Decimal(0.1)</code>?</b><br>The string creates the exact decimal value 0.1. The float form converts the already approximated binary floating-point value, so the Decimal contains that approximation.<br><span class="small">Interviewer is really testing: representation errors and financial precision.</span></li>
+<li><b>Why can <code>isinstance(True, int)</code> return True?</b><br>Because bool inherits from int in Python. If a field must be an integer but not a Boolean, explicitly exclude bool or check the exact type.<br><span class="small">Interviewer is really testing: practical type validation.</span></li>
+</ol>
+</section>
+
+<section id="connections">
+<h2>12. How these topics connect</h2>
+<ul>
+<li><b>Depends on — names and references:</b> object identity and mutability explain why multiple variables can refer to the same object.</li>
+<li><b>Depends on — classes and special methods:</b> <code>__bool__</code>, <code>__len__</code>, <code>__hash__</code>, and <code>__eq__</code> define important object behaviour.</li>
+<li><b>Depends on — operators and expressions:</b> numeric types and <code>NotImplemented</code> explain how Python handles arithmetic and comparisons.</li>
+<li><b>Leads to — dictionaries and sets:</b> hashability is essential to understanding key lookup and uniqueness.</li>
+<li><b>Leads to — API validation and serialisation:</b> None, sentinels, conversions, and Boolean/integer edge cases affect request handling.</li>
+<li><b>Leads to — concurrency and data integrity:</b> mutable shared objects and exact numeric types matter in workers and financial workflows.</li>
+</ul>
+</section>
+
+<section id="work">
+<h2>13. Relate it to backend and banking systems</h2>
+<p>In a payment or ingestion API, explain how you distinguish a missing field from an explicit <code>None</code>, validate integers without accidentally accepting booleans, use immutable/hashable values for safe dictionary keys, and choose <code>Decimal</code> with a defined rounding policy for monetary amounts.</p>
+</section>
+
+<section id="selftest">
+<h2>14. Self-test</h2>
+<p class="small">Answer each question aloud, then expand to check yourself.</p>
+<details><summary>1. What is the difference between identity and equality?</summary><p>Identity means two references point to the same object. Equality means their values compare equal.</p></details>
+<details><summary>2. Why is a tuple containing a list unhashable?</summary><p>A tuple's hash depends on its elements. Since the list is unhashable, the tuple is also unhashable.</p></details>
+<details><summary>3. When should you use a sentinel instead of None?</summary><p>When None is a valid input or value and you also need to represent the separate state “not supplied”.</p></details>
+<details><summary>4. Why is Decimal("0.1") preferred over Decimal(0.1)?</summary><p>The string preserves the intended decimal value. The float constructor imports the binary floating-point approximation.</p></details>
+<details><summary>5. How can True pass an integer validation check?</summary><p>Because bool is a subclass of int. Use an explicit Boolean exclusion when the field must be an integer but not a Boolean.</p></details>
+</section>
+
+<section id="recap">
+<h2>15. Recap in five points</h2>
+<ul>
+<li>Every Python object has identity, type, and value; <code>is</code> checks identity and <code>==</code> checks equality.</li>
+<li>Mutability and hashability are different properties. Dictionary keys must be hashable, and equal keys must have equal hashes.</li>
+<li>Truthiness is controlled by <code>__bool__</code> or, if absent, <code>__len__</code>; use explicit None checks when zero or empty values are meaningful.</li>
+<li><code>None</code>, <code>NotImplemented</code>, and <code>Ellipsis</code> have different roles; custom sentinels distinguish omitted input from valid values.</li>
+<li>Use <code>int</code> for exact whole numbers, <code>float</code> for approximate binary arithmetic, <code>Decimal</code> for decimal business rules, and <code>Fraction</code> for exact rational arithmetic.</li>
+</ul>
+</section>
+<p class="small">Version note: Core object-model and numeric semantics are stable across modern Python 3 releases. Implementation details, performance, and some library behaviour can vary by Python version and implementation.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Dec 12th - 
+Python - foundations and strings
+coding - palindrome and anagram
+

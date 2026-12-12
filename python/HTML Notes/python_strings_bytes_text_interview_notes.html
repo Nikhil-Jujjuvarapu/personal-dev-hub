@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Interview Notes — Strings, Bytes and Text</title>
+<style>
+:root{--ink:#182230;--muted:#526174;--line:#dbe2ea;--soft:#f4f7fa;--accent:#2457a7;--code:#101827;--green:#176b48;--amber:#8a5700}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:16px/1.58 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 24px 64px}h1{font-size:2rem;line-height:1.2;margin:0 0 8px}h2{font-size:1.45rem;margin:42px 0 14px;border-bottom:1px solid var(--line);padding-bottom:8px}h3{font-size:1.12rem;margin:25px 0 8px}h4{margin:18px 0 6px}p{margin:8px 0 12px}.lead{color:var(--muted);font-size:1.05rem}.meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 24px}.tag{border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:.82rem;color:var(--muted)}nav{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:24px 0}nav strong{display:block;margin-bottom:6px}nav ul{columns:2;margin:0;padding-left:20px}a{color:var(--accent)}.answer{background:#f2f6fc;border-left:4px solid var(--accent);padding:12px 16px;border-radius:6px}.note{background:#fff8e8;border-left:4px solid #d69a28;padding:10px 14px;border-radius:5px}.good{color:var(--green);font-weight:650}.muted{color:var(--muted)}code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em;background:#eef1f5;padding:2px 5px;border-radius:4px}pre{background:var(--code);color:#edf2f7;padding:16px;border-radius:9px;overflow:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}pre code{background:none;padding:0;color:inherit}.diagram{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;background:#fcfdff}svg{width:100%;height:auto;display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{border:1px solid var(--line);border-radius:9px;padding:14px}.panel h3{margin-top:0}.small{font-size:.9rem;color:var(--muted)}table{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:.94rem}th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}th{background:var(--soft)}details{border:1px solid var(--line);border-radius:7px;padding:10px 13px;margin:9px 0}summary{cursor:pointer;font-weight:650}ol,ul{padding-left:23px}li{margin:5px 0}.qa{margin:16px 0;padding-bottom:12px;border-bottom:1px solid var(--line)}.qa p{margin:5px 0}.testing{color:var(--muted);font-size:.92rem}.pill{font-size:.78rem;color:var(--amber);font-weight:700}.recap{background:var(--soft);padding:16px 20px;border-radius:9px}
+@media(max-width:700px){main{padding:22px 15px 44px}.grid{grid-template-columns:1fr}nav ul{columns:1}h1{font-size:1.65rem}table{font-size:.86rem}th,td{padding:7px}}
+@media print{body{font-size:10.5pt}main{max-width:none;padding:0}nav{break-inside:avoid}h2,h3{break-after:avoid}pre,.panel,.diagram,details{break-inside:avoid}a{color:inherit;text-decoration:none}.qa{break-inside:avoid}@page{margin:16mm}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Python Strings, Bytes and Text</h1>
+<p class="lead">Interview notes for a Python backend engineer — from Unicode fundamentals to modern template strings.</p>
+<div class="meta"><span class="tag">Python 3.x</span><span class="tag">CPython details flagged</span><span class="tag">Backend and ingestion examples</span></div>
+</header>
+<nav><strong>Contents</strong><ul>
+<li><a href="#meaning">Meaning and spoken answer</a></li><li><a href="#analogy">Analogy</a></li><li><a href="#mechanism">Under the hood</a></li><li><a href="#code">Code and execution</a></li><li><a href="#why">Why it exists</a></li><li><a href="#gotchas">Mistakes and gotchas</a></li><li><a href="#compare">Comparison</a></li><li><a href="#interview">Interview questions</a></li><li><a href="#connections">Connections</a></li><li><a href="#work">Work link</a></li><li><a href="#selftest">Self-test</a></li><li><a href="#recap">Recap</a></li>
+</ul></nav>
+
+<section id="meaning">
+<h2>1. Meaning in one line + 30-second spoken answer</h2>
+<p><strong>Meaning:</strong> Python <code>str</code> represents Unicode text, while <code>bytes</code> represents an immutable sequence of byte values; encoding and decoding convert between them using an explicit character encoding.</p>
+<div class="answer"><strong>30-second answer you can say:</strong><br>
+“In Python, I use <code>str</code> for text and <code>bytes</code> for raw byte data. A string represents Unicode characters, so it is not tied to one file encoding. When I send text over a network or write it to a file, I encode it into bytes, usually with UTF-8. When I receive bytes, I decode them using the correct encoding. I also remember that strings are immutable, and string operations usually create new strings.”</div>
+<h3>The core distinctions</h3>
+<ul>
+<li><code>str</code>: sequence of Unicode code points. Indexing returns a one-character string, not a byte.</li>
+<li><code>bytes</code>: immutable sequence of integers from 0 to 255. Indexing returns an integer.</li>
+<li><code>bytearray</code>: mutable sequence of bytes; useful when building or modifying binary data.</li>
+<li>UTF-8 is an encoding: it maps Unicode text to bytes. It is not the definition of Unicode.</li>
+</ul>
+</section>
+
+<section id="analogy">
+<h2>2. Real-world analogy — and where it breaks</h2>
+<div class="grid">
+<div class="panel"><h3>Analogy</h3><p>Think of <code>str</code> as the message written in a language, such as “Hello” or “नमस्ते”. Think of <code>bytes</code> as the encoded package used to carry that message through a network or store it in a file.</p><p>Encoding packs the message into a byte representation. Decoding unpacks those bytes using the agreed encoding.</p></div>
+<div class="panel"><h3>Where it breaks</h3><p>A Unicode string is not a human-language sentence or a fixed-size list of visible letters. Some visible characters contain multiple code points, and some code points take multiple UTF-8 bytes.</p><p>Also, bytes are not necessarily “encrypted” or compressed. They are simply numeric values.</p></div>
+</div>
+</section>
+
+<section id="mechanism">
+<h2>3. Mechanism — how it works under the hood</h2>
+<h3>Unicode, code points and UTF-8</h3>
+<ol>
+<li>A Python <code>str</code> stores text as Unicode code points. For example, <code>"A"</code> is U+0041 and <code>"€"</code> is U+20AC.</li>
+<li>When converting text to a byte representation, Python looks up the selected codec, such as UTF-8.</li>
+<li>UTF-8 encodes a code point using one to four bytes. ASCII characters use one byte; many other characters use multiple bytes.</li>
+<li>Decoding reads bytes according to the selected codec and reconstructs Unicode code points. Invalid byte sequences may raise <code>UnicodeDecodeError</code>.</li>
+<li>Python's <code>str</code> is immutable. A transformation such as <code>replace()</code> returns a new string rather than modifying the original.</li>
+</ol>
+<div class="diagram">
+<svg viewBox="0 0 900 260" role="img" aria-label="Text encoding and decoding flow">
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#2457a7"/></marker></defs>
+<rect x="25" y="45" width="190" height="72" rx="10" fill="#eaf1fc" stroke="#2457a7"/><text x="120" y="73" text-anchor="middle" font-size="18" fill="#182230">Python str</text><text x="120" y="96" text-anchor="middle" font-size="13" fill="#526174">Unicode code points</text>
+<rect x="350" y="45" width="200" height="72" rx="10" fill="#f3f5f7" stroke="#7b8794"/><text x="450" y="73" text-anchor="middle" font-size="18" fill="#182230">UTF-8 codec</text><text x="450" y="96" text-anchor="middle" font-size="13" fill="#526174">encode / decode</text>
+<rect x="685" y="45" width="190" height="72" rx="10" fill="#eaf7f0" stroke="#26835a"/><text x="780" y="73" text-anchor="middle" font-size="18" fill="#182230">bytes</text><text x="780" y="96" text-anchor="middle" font-size="13" fill="#526174">values from 0 to 255</text>
+<path d="M215 72 H340" stroke="#2457a7" stroke-width="2.5" marker-end="url(#arr)"/><text x="277" y="57" text-anchor="middle" font-size="13" fill="#2457a7">encode</text>
+<path d="M550 72 H675" stroke="#2457a7" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M685 145 H215" stroke="#26835a" stroke-width="2.5" fill="none" marker-end="url(#arr)"/><text x="450" y="169" text-anchor="middle" font-size="14" fill="#176b48">decode — reverse direction with the same compatible encoding</text>
+<text x="450" y="222" text-anchor="middle" font-size="14" fill="#526174">Text → bytes for I/O; bytes → text after receiving or reading data</text>
+</svg>
+</div>
+<h3>Indexing and slicing</h3>
+<p>String indexing and slicing operate on Unicode code points, not UTF-8 bytes and not necessarily user-perceived characters. A grapheme such as an accented letter can be represented by more than one code point. Python's built-in string indexing does not perform grapheme-cluster segmentation.</p>
+<h3>Interning and identity</h3>
+<p>Interning is an optimization where an implementation reuses a single string object for equal strings in selected situations. In CPython, some strings are interned automatically, and <code>sys.intern()</code> can request interning. The exact automatic rules are implementation details and can vary by version. Use <code>==</code> for value equality; do not use <code>is</code> to compare string contents.</p>
+<h3>Template strings (t-strings)</h3>
+<p>Python 3.14 introduced template string literals, written with a <code>t</code> prefix, such as <code>t"Hello {name}"</code>. Unlike an f-string, a t-string produces a <code>Template</code> object containing text and interpolation objects rather than immediately producing one final plain string. This lets a consumer inspect and process interpolated values before choosing how to render them. It is not automatically safe: the consumer must still apply context-appropriate escaping or validation.</p>
+<div class="note"><strong>Version note:</strong> t-strings are a Python 3.14 feature. They are not available on Python 3.13 and earlier. Check the exact Python runtime used in production before using them.</div>
+</section>
+
+<section id="code">
+<h2>4. Minimal code example, exact output and line-by-line explanation</h2>
+<pre><code>text = "café"
+raw = text.encode("utf-8")
+print(raw)
+print(raw.decode("utf-8"))
+print(text[3], len(text))
+print(text.replace("é", "e"))
+print("-".join(["api", "worker"]))
+print(f"{len(raw)} bytes; {len(text)} code points")</code></pre>
+<p><strong>Exact output:</strong></p>
+<pre><code>b'caf\xc3\xa9'
+café
+é 4
+cafe
+api-worker
+5 bytes; 4 code points</code></pre>
+<h3>What happens on each line</h3>
+<ol>
+<li><code>text = "café"</code> creates a Unicode string with four code points.</li>
+<li><code>text.encode("utf-8")</code> converts the string to five UTF-8 bytes. The final character <code>é</code> takes two bytes.</li>
+<li><code>print(raw)</code> displays the bytes representation. The escaped sequence represents the byte values; it is not the literal text <code>\xc3\xa9</code>.</li>
+<li><code>raw.decode("utf-8")</code> converts those bytes back into a Unicode string.</li>
+<li><code>text[3]</code> returns the code point at index 3. <code>len(text)</code> returns four code points.</li>
+<li><code>replace()</code> returns a new string. The original <code>text</code> remains unchanged.</li>
+<li><code>join()</code> inserts the separator between the iterable's strings.</li>
+<li>The f-string evaluates the expressions and formats their values into a new string.</li>
+</ol>
+</section>
+
+<section id="why">
+<h2>5. Why these features exist — problems, trade-offs and when not to use them</h2>
+<table><thead><tr><th>Feature</th><th>Problem it solves</th><th>Trade-off / when not to use</th></tr></thead><tbody>
+<tr><td>Unicode <code>str</code></td><td>Lets application code work with text across languages without handling raw encodings at every operation.</td><td>Do not assume one index equals one visible character or one byte.</td></tr>
+<tr><td><code>bytes</code> and codecs</td><td>Provides an explicit representation for files, sockets, protocols and binary formats.</td><td>Do not decode arbitrary binary payloads as text. Preserve bytes when the data is not text.</td></tr>
+<tr><td>Immutability</td><td>Makes string values stable and hashable, so they can be dictionary keys and set members.</td><td>Repeatedly rebuilding very large strings can create allocation overhead; use a list plus <code>join()</code> for many fragments.</td></tr>
+<tr><td>String methods and formatting</td><td>Make common text transformations and readable output straightforward.</td><td>Do not use simple string replacement as a substitute for parsing structured formats such as JSON, CSV or SQL.</td></tr>
+<tr><td>Interning</td><td>Can reduce duplicate string objects and speed some equality checks in selected workloads.</td><td>Do not depend on it for correctness or assume every equal string has the same identity.</td></tr>
+<tr><td>T-strings</td><td>Allow libraries to receive literal text and interpolation values as structured pieces for custom processing.</td><td>Do not choose them when a normal final string is all you need; they require a consumer that understands the Template object.</td></tr>
+</tbody></table>
+</section>
+
+<section id="gotchas">
+<h2>6. Common mistakes and production gotchas</h2>
+<ul>
+<li><strong>Confusing characters and bytes:</strong> <code>len("café")</code> is 4, while <code>len("café".encode("utf-8"))</code> is 5.</li>
+<li><strong>Using the wrong codec:</strong> decoding UTF-8 bytes as another encoding can fail or produce mojibake. Know the protocol or file's declared encoding.</li>
+<li><strong>Using <code>str(bytes_value)</code> to decode:</strong> <code>str(b"hello")</code> produces a representation such as <code>"b'hello'"</code>; use <code>.decode()</code> to obtain text.</li>
+<li><strong>Using <code>errors="ignore"</code> casually:</strong> it silently drops invalid data and can corrupt names, identifiers or financial records. Prefer strict decoding or an explicitly justified error policy.</li>
+<li><strong>Assuming slicing understands visual characters:</strong> combining marks and emoji sequences may be split. Use a Unicode-aware grapheme library when user-perceived character boundaries matter.</li>
+<li><strong>Repeated concatenation in a loop:</strong> repeated <code>+=</code> can cause avoidable copying. Collect fragments and call <code>"".join(parts)</code>. CPython may optimize some concatenation patterns, but do not rely on that for algorithm design.</li>
+<li><strong>Confusing <code>is</code> and <code>==</code>:</strong> <code>is</code> checks object identity; <code>==</code> checks value equality.</li>
+<li><strong>Assuming <code>split()</code> always preserves empty fields:</strong> <code>"a  b".split()</code> collapses whitespace; <code>"a,,b".split(",")</code> preserves the empty middle field.</li>
+<li><strong>Unsafe formatting:</strong> f-strings are not SQL parameterization and do not automatically escape HTML, shell commands or logs. Use parameterized SQL and context-aware escaping.</li>
+<li><strong>Untrusted t-string interpolations:</strong> a Template object is structured input, not a security boundary. Its consumer must safely handle values for the target context.</li>
+<li><strong>Unicode normalization:</strong> visually identical text can have different code-point sequences. Normalize when the domain requires consistent comparison, searching or identifier handling.</li>
+<li><strong>Bytes representation:</strong> <code>repr(bytes)</code> uses escapes for non-printable bytes. Those escapes are a display representation, not extra bytes.</li>
+</ul>
+<h3>Useful string methods to explain precisely</h3>
+<table><thead><tr><th>Method</th><th>Behavior</th><th>Interview detail</th></tr></thead><tbody>
+<tr><td><code>split(sep=None)</code></td><td>Splits into a list. With no separator, groups runs of whitespace and removes leading/trailing empty pieces.</td><td>Explicit separator behaves differently and can preserve empty fields.</td></tr>
+<tr><td><code>sep.join(items)</code></td><td>Joins strings using the separator.</td><td>All elements must be strings; it does not automatically convert numbers.</td></tr>
+<tr><td><code>strip(chars=None)</code></td><td>Removes leading and trailing whitespace, or any characters in the supplied set.</td><td><code>strip("ab")</code> removes any a/b characters at the edges, not the exact substring "ab".</td></tr>
+<tr><td><code>replace(old, new)</code></td><td>Returns a copy with occurrences replaced.</td><td>Does not mutate the original; optional count limits replacements.</td></tr>
+<tr><td><code>find(sub)</code></td><td>Returns the first index or <code>-1</code> if not found.</td><td>Unlike <code>index()</code>, it does not raise when absent.</td></tr>
+<tr><td><code>startswith(prefix)</code></td><td>Checks whether the string begins with a prefix.</td><td>Can accept a tuple of prefixes; it is case-sensitive.</td></tr>
+</tbody></table>
+</section>
+
+<section id="compare">
+<h2>7. Comparison table — concepts commonly confused</h2>
+<table><thead><tr><th>Concept A</th><th>Concept B</th><th>Difference</th></tr></thead><tbody>
+<tr><td><code>str</code></td><td><code>bytes</code></td><td>Unicode text vs raw byte values. Convert explicitly with encode/decode.</td></tr>
+<tr><td><code>str.encode()</code></td><td><code>bytes.decode()</code></td><td>Text to bytes vs bytes to text.</td></tr>
+<tr><td>Unicode</td><td>UTF-8</td><td>Unicode defines characters/code points; UTF-8 is one way to encode code points as bytes.</td></tr>
+<tr><td><code>==</code></td><td><code>is</code></td><td>Value equality vs object identity.</td></tr>
+<tr><td><code>split()</code></td><td><code>split(" ")</code></td><td>Whitespace grouping vs splitting on the exact space character; repeated spaces can create empty fields in the latter.</td></tr>
+<tr><td>f-string</td><td>t-string</td><td>f-string produces a formatted string; Python 3.14 t-string produces a structured Template with interpolation objects.</td></tr>
+<tr><td><code>str</code></td><td><code>bytearray</code></td><td>Immutable Unicode text vs mutable byte sequence.</td></tr>
+<tr><td><code>join()</code></td><td><code>+=</code> in a loop</td><td><code>join()</code> is usually the clear and efficient choice for combining many known fragments; repeated concatenation can cause repeated allocations/copies.</td></tr>
+</tbody></table>
+</section>
+
+<section id="interview">
+<h2>8. Interview questions — 8 basic and 6 tricky</h2>
+<h3>Basic questions</h3>
+<div class="qa"><strong>1. What is the difference between <code>str</code> and <code>bytes</code>?</strong><p><strong>Model answer:</strong> “A string represents Unicode text. Bytes represent raw values from 0 to 255. I encode a string before sending or storing text as bytes, and decode bytes when I need text.”</p><p class="testing">Interviewer is really testing: Whether you understand the text-versus-binary boundary.</p></div>
+<div class="qa"><strong>2. What is Unicode, and what is UTF-8?</strong><p><strong>Model answer:</strong> “Unicode assigns code points to characters. UTF-8 is an encoding that converts those code points into bytes. UTF-8 uses one to four bytes per code point.”</p><p class="testing">Interviewer is really testing: Whether you distinguish a character standard from an encoding.</p></div>
+<div class="qa"><strong>3. How do you convert a string to bytes and back?</strong><p><strong>Model answer:</strong> “I call <code>encode()</code> on the string, usually with UTF-8. I call <code>decode()</code> on the bytes using the matching encoding. I avoid relying on an unknown default encoding.”</p><p class="testing">Interviewer is really testing: Whether you can handle I/O boundaries explicitly.</p></div>
+<div class="qa"><strong>4. Are Python strings mutable?</strong><p><strong>Model answer:</strong> “No. Strings are immutable. Methods such as <code>replace()</code> return a new string and leave the original unchanged. This also allows strings to be hashable.”</p><p class="testing">Interviewer is really testing: Your understanding of object behavior and dictionary keys.</p></div>
+<div class="qa"><strong>5. What is the difference between <code>find()</code> and <code>index()</code>?</strong><p><strong>Model answer:</strong> “Both search for a substring and return its position. <code>find()</code> returns minus one when it is missing, while <code>index()</code> raises <code>ValueError</code>. I choose based on whether absence is an expected case.”</p><p class="testing">Interviewer is really testing: Whether you know API edge-case behavior.</p></div>
+<div class="qa"><strong>6. How does <code>join()</code> work?</strong><p><strong>Model answer:</strong> “The separator calls <code>join()</code> with an iterable of strings. It combines them into one new string and places the separator between adjacent elements. Every element must already be a string.”</p><p class="testing">Interviewer is really testing: Whether you can build strings efficiently and understand the method's calling direction.</p></div>
+<div class="qa"><strong>7. What is an f-string?</strong><p><strong>Model answer:</strong> “An f-string evaluates expressions inside braces and formats their values into a string. It supports format specifications such as decimal precision and alignment. I use it for readable output, but not as a replacement for SQL parameters or output escaping.”</p><p class="testing">Interviewer is really testing: Formatting knowledge and basic security awareness.</p></div>
+<div class="qa"><strong>8. What is string interning?</strong><p><strong>Model answer:</strong> “Interning allows equal strings to share one object in selected cases. It can reduce memory use and make some comparisons faster. It is an optimization, so I use equality rather than identity to compare string values.”</p><p class="testing">Interviewer is really testing: Whether you know identity, equality and implementation details are different.</p></div>
+
+<h3>Tricky questions — follow-up traps</h3>
+<div class="qa"><strong>9. Why can <code>len("é")</code> differ from the length of its UTF-8 encoding?</strong><p><strong>Model answer:</strong> “The string length counts Unicode code points. The UTF-8 byte length counts encoded bytes. This character is one code point but takes two bytes in UTF-8.”</p><p class="testing">Interviewer is really testing: Whether you confuse code points with bytes.</p></div>
+<div class="qa"><strong>10. Does Python string indexing return a visible character?</strong><p><strong>Model answer:</strong> “It returns a one-code-point string. A visible character can contain multiple code points, such as a base letter and a combining accent. So indexing is not always the same as selecting one user-perceived character.”</p><p class="testing">Interviewer is really testing: Unicode depth beyond ASCII.</p></div>
+<div class="qa"><strong>11. Why is <code>str(b"hello")</code> not the same as decoding?</strong><p><strong>Model answer:</strong> “Calling <code>str()</code> on bytes gives a textual representation of the bytes object. It does not interpret the bytes using a character encoding. To get the actual text, I use <code>b"hello".decode("utf-8")</code>.”</p><p class="testing">Interviewer is really testing: Whether you understand representation versus conversion.</p></div>
+<div class="qa"><strong>12. Is <code>"a" is "a"</code> guaranteed to be true?</strong><p><strong>Model answer:</strong> “No general application should depend on that. An implementation may intern or reuse some string objects, but identity is not the contract for equal values. I use <code>==</code> for string comparison.”</p><p class="testing">Interviewer is really testing: Whether you rely on CPython optimizations as language guarantees.</p></div>
+<div class="qa"><strong>13. Is <code>join()</code> always faster than <code>+=</code>?</strong><p><strong>Model answer:</strong> “For many fragments, collecting them and joining once is the predictable and clear approach. Repeated concatenation can cause repeated copying, although CPython may optimize some patterns. I would choose based on clarity and measure a real bottleneck.”</p><p class="testing">Interviewer is really testing: Whether you avoid absolute performance claims and understand allocation costs.</p></div>
+<div class="qa"><strong>14. How are t-strings different from f-strings, and are they safe by default?</strong><p><strong>Model answer:</strong> “An f-string immediately creates a normal formatted string. A t-string, introduced in Python 3.14, creates a Template containing literal segments and interpolation objects. It is not automatically safe; the library processing it must escape or validate values for its output context.”</p><p class="testing">Interviewer is really testing: Awareness of recent Python features and the difference between structured input and secure output.</p></div>
+</section>
+
+<section id="connections">
+<h2>9. How this connects to other Python topics</h2>
+<div class="grid">
+<div class="panel"><h3>Depends on</h3><ul><li><strong>Object model:</strong> strings and bytes are objects with identity, type and value.</li><li><strong>Iterables and sequences:</strong> indexing, slicing, iteration and joining use sequence/iterable behavior.</li><li><strong>Exceptions:</strong> invalid encoding or decoding can raise Unicode errors.</li></ul></div>
+<div class="panel"><h3>Leads to</h3><ul><li><strong>File and network I/O:</strong> APIs and files often exchange bytes that must be decoded correctly.</li><li><strong>Serialization:</strong> JSON, CSV and other formats turn structured data into text or bytes.</li><li><strong>Security:</strong> correct escaping, normalization and parameterization prevent injection and data-integrity issues.</li></ul></div>
+</div>
+</section>
+
+<section id="work">
+<h2>10. Work link — connect it to backend experience</h2>
+<p>“In a backend ingestion pipeline, I treat incoming files and API payloads as bytes at the I/O boundary, decode them using the documented encoding such as UTF-8, validate and process them as strings, and preserve the original bytes when the payload is binary or must be audited exactly.”</p>
+</section>
+
+<section id="selftest">
+<h2>11. Self-test — recall without looking</h2>
+<p class="muted">Try answering each question aloud before opening the answer.</p>
+<details><summary>1. What is the difference between Unicode and UTF-8?</summary><p>Unicode defines code points; UTF-8 encodes those code points into bytes.</p></details>
+<details><summary>2. Why can a string's character count differ from its byte count?</summary><p>String length counts code points, while encoded byte length counts bytes. Some code points need multiple UTF-8 bytes.</p></details>
+<details><summary>3. What does <code>strip("xy")</code> remove?</summary><p>Any leading or trailing characters that are either <code>x</code> or <code>y</code>. It does not remove the exact substring <code>"xy"</code> as one unit.</p></details>
+<details><summary>4. Why should string values be compared with <code>==</code>, not <code>is</code>?</summary><p><code>==</code> checks value equality. <code>is</code> checks whether two references point to the same object, which interning may affect unpredictably.</p></details>
+<details><summary>5. What does a Python 3.14 t-string produce?</summary><p>A <code>string.templatelib.Template</code> object containing literal string parts and interpolation objects, rather than an immediately rendered plain string.</p></details>
+</section>
+
+<section id="recap">
+<h2>12. Recap in 5 bullets</h2>
+<div class="recap"><ul>
+<li><code>str</code> is immutable Unicode text; <code>bytes</code> is an immutable sequence of byte values.</li>
+<li>Encode text to bytes for I/O; decode bytes to text with the correct codec, commonly UTF-8.</li>
+<li>String indexing counts code points, not bytes or necessarily visible grapheme clusters.</li>
+<li>Use <code>join()</code> for combining many fragments, <code>==</code> for value equality, and never depend on interning for correctness.</li>
+<li>f-strings render immediately; Python 3.14 t-strings preserve interpolation structure for a consumer to process.</li>
+</ul></div>
+</section>
+<footer class="small" style="margin-top:32px;border-top:1px solid var(--line);padding-top:14px">
+Accuracy note: Python language behavior is distinguished from CPython implementation details where relevant. T-string availability is version-dependent (Python 3.14+). For production code, verify behavior against the exact interpreter and library versions you deploy.
+</footer>
+</main>
+</body>
+</html>

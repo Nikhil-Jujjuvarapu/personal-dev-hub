@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python str, Unicode, UTF-8 and Bytes — Interview Notes</title>
+<style>
+:root{--ink:#172033;--muted:#596579;--line:#dce3ed;--soft:#f4f7fb;--blue:#2457c5;--bluebg:#edf3ff;--green:#16794b;--greenbg:#eaf7f0;--amber:#8a5a08;--amberbg:#fff6df;--white:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f7f9fc;color:var(--ink);font:16px/1.62 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:34px 22px 60px}
+header{padding:34px 36px;background:linear-gradient(135deg,#eef4ff,#fff);border:1px solid var(--line);border-radius:20px;margin-bottom:24px}
+.eyebrow{color:var(--blue);font-size:.78rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
+h1{font-size:clamp(2rem,5vw,3.1rem);line-height:1.12;margin:.35rem 0 1rem;letter-spacing:-.04em}
+h2{font-size:1.55rem;line-height:1.25;margin:0 0 14px;letter-spacing:-.02em}
+h3{font-size:1.08rem;margin:22px 0 8px}
+p{margin:8px 0 14px}
+.lead{font-size:1.08rem;max-width:780px;color:#354258}
+section{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin:18px 0;break-inside:avoid}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--bluebg);color:var(--blue);font-weight:800;margin-right:8px;font-size:.9rem}
+.callout{padding:15px 17px;border-radius:12px;background:var(--bluebg);border-left:4px solid var(--blue);margin:14px 0}
+.good{background:var(--greenbg);border-left-color:var(--green)}
+.warn{background:var(--amberbg);border-left-color:#d49a22}
+.muted{color:var(--muted)}
+.small{font-size:.9rem;color:var(--muted)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{background:#f0f3f8;padding:.12em .35em;border-radius:5px;font-size:.92em}
+pre{background:#111827;color:#e7edf7;padding:17px 19px;border-radius:12px;overflow-x:auto;font-size:.91rem;line-height:1.55}
+pre code{background:none;padding:0;color:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:14px 0}
+.tile{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:15px;text-align:center}
+.glyph{font-size:2.1rem;font-weight:700;line-height:1.3}
+.tile strong{display:block;margin-top:5px}
+.tile span{font-size:.85rem;color:var(--muted)}
+.flow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0}
+.flowbox{border:1px solid var(--line);border-radius:12px;padding:14px 17px;background:var(--soft);text-align:center;min-width:150px}
+.flowbox b{display:block;font-size:1.04rem}
+.arrow{font-size:1.5rem;color:var(--muted)}
+.bitrow{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:530px;margin:12px auto}
+.bit{background:var(--bluebg);border:1px solid #cbd9fb;border-radius:8px;text-align:center;padding:10px 0;font:700 1.2rem ui-monospace,monospace;color:var(--blue)}
+table{width:100%;border-collapse:collapse;margin:13px 0;font-size:.94rem}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f1f4f9;font-weight:750}
+tr:nth-child(even) td{background:#fbfcfe}
+.diagram{width:100%;height:auto;display:block;background:#fbfcff;border:1px solid var(--line);border-radius:12px;margin:14px 0}
+.qa{padding:14px 0;border-top:1px solid var(--line)}
+.qa:first-of-type{border-top:0}
+.qa p{margin:5px 0}
+.test details{border:1px solid var(--line);border-radius:10px;padding:12px 15px;margin:10px 0}
+.test summary{cursor:pointer;font-weight:700}
+ul,ol{padding-left:1.35rem}
+li{margin:5px 0}
+footer{color:var(--muted);text-align:center;font-size:.85rem;padding:20px}
+@media(max-width:620px){main{padding:16px 12px 38px}header{padding:24px 20px}section{padding:20px 17px}.arrow{transform:rotate(90deg)}table{font-size:.85rem}th,td{padding:8px}}
+@media print{
+ body{background:#fff;font-size:10.5pt}
+ main{max-width:none;padding:0}
+ header,section{box-shadow:none;border:1px solid #bbb;break-inside:avoid}
+ header{background:#fff}
+ section{margin:12px 0;padding:18px}
+ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f3f3;color:#111;border:1px solid #bbb}
+ .callout{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ a{color:inherit;text-decoration:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="eyebrow">Python backend interview notes</div>
+ <h1>Strings, Unicode, UTF-8 &amp; Bytes</h1>
+ <p class="lead">Understand how text becomes data a computer can store or send — and refresh the school-level bit, byte, KB, MB and GB conversions.</p>
+ <p><strong>Core idea:</strong> Unicode identifies characters. UTF-8 encodes those characters into bytes. A byte is made of 8 bits.</p>
+</header>
+
+<section>
+ <h2><span class="num">1</span>Meaning + 30-second spoken answer</h2>
+ <p><strong>In one line:</strong> Python <code>str</code> represents Unicode text; <code>bytes</code> represents raw byte values; UTF-8 is a common way to convert between them.</p>
+ <div class="callout good">
+  <strong>30-second interview answer</strong><br>
+  “In Python, I use <code>str</code> for text and <code>bytes</code> for binary data. A string represents Unicode characters, so it is not tied to one file encoding. When I write text to a file or send it over a network, I encode it into bytes, commonly using UTF-8. When I receive bytes, I decode them using the correct encoding. Strings are immutable, so operations that change text create a new string.”
+ </div>
+ <p class="small">Small precision: a Python string is a sequence of Unicode code points. A user-perceived symbol can sometimes contain more than one code point.</p>
+</section>
+
+<section>
+ <h2><span class="num">2</span>Analogy — character identity vs packaging</h2>
+ <p>Think of Unicode as a global catalogue that gives each character an identification number. UTF-8 is a packaging rule that says how to write that number as bytes. Bytes are the actual package contents sent or stored.</p>
+ <div class="flow">
+  <div class="flowbox"><b>Unicode</b><span>Which character?</span></div><div class="arrow">→</div>
+  <div class="flowbox"><b>UTF-8</b><span>How to encode it?</span></div><div class="arrow">→</div>
+  <div class="flowbox"><b>Bytes</b><span>What gets stored/sent</span></div>
+ </div>
+ <p><strong>Where the analogy breaks:</strong> Unicode is not literally a database lookup service, and UTF-8 does not package a character as a fixed-size box. UTF-8 uses 1 to 4 bytes per Unicode code point, depending on the code point.</p>
+</section>
+
+<section>
+ <h2><span class="num">3</span>Mechanism — what happens under the hood</h2>
+ <h3>Step A: Unicode assigns a code point</h3>
+ <p>Unicode defines code points written as <code>U+</code> followed by hexadecimal digits.</p>
+ <div class="grid">
+  <div class="tile"><div class="glyph">A</div><strong>U+0041</strong><span>Latin capital A</span></div>
+  <div class="tile"><div class="glyph">न</div><strong>U+0928</strong><span>Devanagari letter Na</span></div>
+  <div class="tile"><div class="glyph">中</div><strong>U+4E2D</strong><span>Chinese character</span></div>
+  <div class="tile"><div class="glyph">😊</div><strong>U+1F60A</strong><span>Smiling face</span></div>
+ </div>
+ <h3>Step B: UTF-8 maps code points to bytes</h3>
+ <p>UTF-8 is a variable-length encoding. It uses one, two, three or four bytes for a code point.</p>
+ <table>
+  <thead><tr><th>Character</th><th>Code point</th><th>UTF-8 bytes (hex)</th><th>Byte count</th></tr></thead>
+  <tbody>
+   <tr><td>A</td><td><code>U+0041</code></td><td><code>41</code></td><td>1</td></tr>
+   <tr><td>न</td><td><code>U+0928</code></td><td><code>E0 A4 A8</code></td><td>3</td></tr>
+   <tr><td>中</td><td><code>U+4E2D</code></td><td><code>E4 B8 AD</code></td><td>3</td></tr>
+   <tr><td>😊</td><td><code>U+1F60A</code></td><td><code>F0 9F 98 8A</code></td><td>4</td></tr>
+  </tbody>
+ </table>
+ <p class="small">Hexadecimal is a compact way to display byte values. For example, hex <code>41</code> is decimal 65 and binary <code>01000001</code>.</p>
+ <h3>Step C: A byte is 8 bits</h3>
+ <div class="bitrow" aria-label="One byte represented by eight bits">
+  <div class="bit">0</div><div class="bit">1</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit">0</div><div class="bit">1</div>
+ </div>
+ <p style="text-align:center"><strong>01000001 = 65 in decimal = 41 in hexadecimal = “A” in UTF-8</strong></p>
+ <h3>End-to-end flow</h3>
+ <svg class="diagram" viewBox="0 0 900 270" role="img" aria-label="Unicode string is encoded to UTF-8 bytes, sent or stored, then decoded back into a string">
+  <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker></defs>
+  <rect x="25" y="70" width="185" height="105" rx="13" fill="#edf3ff" stroke="#8eaceb" stroke-width="2"/>
+  <text x="117" y="105" text-anchor="middle" font-size="18" font-weight="bold" fill="#172033">Python str</text><text x="117" y="135" text-anchor="middle" font-size="25" fill="#172033">"न"</text><text x="117" y="157" text-anchor="middle" font-size="13" fill="#596579">Unicode text</text>
+  <path d="M215 122 H280" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <rect x="290" y="70" width="185" height="105" rx="13" fill="#f1f5f9" stroke="#aab6c5" stroke-width="2"/>
+  <text x="382" y="105" text-anchor="middle" font-size="18" font-weight="bold" fill="#172033">encode("utf-8")</text><text x="382" y="137" text-anchor="middle" font-size="14" fill="#596579">Encoding rule</text>
+  <path d="M480 122 H545" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <rect x="555" y="70" width="185" height="105" rx="13" fill="#eaf7f0" stroke="#78bd98" stroke-width="2"/>
+  <text x="647" y="105" text-anchor="middle" font-size="18" font-weight="bold" fill="#172033">Python bytes</text><text x="647" y="137" text-anchor="middle" font-size="19" fill="#16794b">E0 A4 A8</text><text x="647" y="157" text-anchor="middle" font-size="13" fill="#596579">3 bytes</text>
+  <path d="M745 122 H800" stroke="#64748b" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="820" y="105" text-anchor="middle" font-size="14" fill="#172033">File /</text><text x="820" y="125" text-anchor="middle" font-size="14" fill="#172033">network</text>
+  <text x="450" y="220" text-anchor="middle" font-size="15" fill="#596579">Receiving side: bytes.decode("utf-8") → Python str</text>
+ </svg>
+ <ol>
+  <li>Python holds text as a <code>str</code>.</li>
+  <li><code>.encode("utf-8")</code> converts that text into a byte sequence.</li>
+  <li>The bytes are written to a file, database, socket or API request body.</li>
+  <li>The receiving side must know the encoding and decode the bytes correctly.</li>
+ </ol>
+</section>
+
+<section>
+ <h2><span class="num">4</span>Bit, byte, KB, MB, GB — school-level conversion</h2>
+ <p>A computer represents information using bits. A bit has only two possible values: <code>0</code> or <code>1</code>.</p>
+ <div class="grid">
+  <div class="tile"><div class="glyph">0 / 1</div><strong>1 bit (b)</strong><span>One binary digit</span></div>
+  <div class="tile"><div class="glyph">8 bits</div><strong>1 byte (B)</strong><span>Eight binary digits</span></div>
+  <div class="tile"><div class="glyph">1,000 B</div><strong>1 kB</strong><span>Decimal convention</span></div>
+  <div class="tile"><div class="glyph">1,000,000 B</div><strong>1 MB</strong><span>Decimal convention</span></div>
+ </div>
+ <h3>Two conversion systems — do not mix them up</h3>
+ <p>In school and in many computing contexts, you may have used 1024. Storage manufacturers commonly use 1000. Both conventions exist, so check which unit is being used.</p>
+ <table>
+  <thead><tr><th>Unit</th><th>Decimal (SI)</th><th>Binary (IEC)</th></tr></thead>
+  <tbody>
+   <tr><td>Kilo</td><td>1 kB = 1,000 bytes</td><td>1 KiB = 1,024 bytes</td></tr>
+   <tr><td>Mega</td><td>1 MB = 1,000,000 bytes</td><td>1 MiB = 1,048,576 bytes</td></tr>
+   <tr><td>Giga</td><td>1 GB = 1,000,000,000 bytes</td><td>1 GiB = 1,073,741,824 bytes</td></tr>
+   <tr><td>Tera</td><td>1 TB = 10<sup>12</sup> bytes</td><td>1 TiB = 1,099,511,627,776 bytes</td></tr>
+  </tbody>
+ </table>
+ <div class="callout warn"><strong>Interview-safe wording:</strong> Strictly, <code>kB / MB / GB</code> use powers of 1000, while <code>KiB / MiB / GiB</code> use powers of 1024. Many people casually say KB/MB/GB when they mean the binary values, so state your assumption.</div>
+ <h3>Quick conversion rules</h3>
+ <ul>
+  <li>Bits → bytes: divide by 8.</li>
+  <li>Bytes → bits: multiply by 8.</li>
+  <li>Bytes → KiB: divide by 1024.</li>
+  <li>KiB → bytes: multiply by 1024.</li>
+  <li>For decimal MB and GB, divide or multiply by 1,000,000 and 1,000,000,000 respectively.</li>
+ </ul>
+ <h3>Worked examples</h3>
+ <table>
+  <thead><tr><th>Question</th><th>Calculation</th><th>Answer</th></tr></thead>
+  <tbody>
+   <tr><td>How many bits in 5 bytes?</td><td>5 × 8</td><td>40 bits</td></tr>
+   <tr><td>How many bytes in 3 KiB?</td><td>3 × 1,024</td><td>3,072 bytes</td></tr>
+   <tr><td>How many KiB in 4,096 bytes?</td><td>4,096 ÷ 1,024</td><td>4 KiB</td></tr>
+   <tr><td>How many bytes in 2 MiB?</td><td>2 × 1,024 × 1,024</td><td>2,097,152 bytes</td></tr>
+   <tr><td>How many bits in 1 byte?</td><td>By definition</td><td>8 bits</td></tr>
+  </tbody>
+ </table>
+ <p><strong>Memory trick:</strong> lowercase <code>b</code> usually means bit; uppercase <code>B</code> means byte. Network speeds are commonly stated in bits per second (Mbps), while file sizes are commonly stated in bytes (MB).</p>
+</section>
+
+<section>
+ <h2><span class="num">5</span>Minimal Python example + exact output</h2>
+ <pre><code>text = "Aन😊"
+data = text.encode("utf-8")
+
+print(type(text))
+print(type(data))
+print(data)
+print(len(text))
+print(len(data))
+
+decoded = data.decode("utf-8")
+print(decoded)</code></pre>
+ <p><strong>Output</strong></p>
+ <pre><code>&lt;class 'str'&gt;
+&lt;class 'bytes'&gt;
+b'A\\xe0\\xa4\\xa8\\xf0\\x9f\\x98\\x8a'
+3
+8
+Aन😊</code></pre>
+ <h3>Line-by-line</h3>
+ <ol>
+  <li><code>text = "Aन😊"</code> creates a Python string containing three Unicode code points.</li>
+  <li><code>text.encode("utf-8")</code> encodes those code points into UTF-8 bytes.</li>
+  <li><code>type(text)</code> confirms the object is a <code>str</code>.</li>
+  <li><code>type(data)</code> confirms the result is a <code>bytes</code> object.</li>
+  <li><code>print(data)</code> displays the byte sequence. Non-ASCII bytes appear as hexadecimal escape sequences.</li>
+  <li><code>len(text)</code> is 3 because there are three code points in this example.</li>
+  <li><code>len(data)</code> is 8 because UTF-8 uses 1 + 3 + 4 bytes.</li>
+  <li><code>decode("utf-8")</code> converts the bytes back into text.</li>
+ </ol>
+ <div class="callout"><strong>Remember:</strong> <code>len(str)</code> counts code points, not encoded bytes and not always user-perceived characters. <code>len(bytes)</code> counts bytes.</div>
+</section>
+
+<section>
+ <h2><span class="num">6</span>Why this exists — problem, trade-offs and when not to use it</h2>
+ <ul>
+  <li><strong>Problem:</strong> Computers need a consistent way to represent text from many writing systems in files, databases and network protocols.</li>
+  <li><strong>Unicode:</strong> Gives characters a common identity across platforms and languages.</li>
+  <li><strong>UTF-8:</strong> Is compact for ASCII text, supports all Unicode code points, and is widely supported.</li>
+  <li><strong>Trade-off:</strong> Characters can take different numbers of bytes. You cannot safely assume one character equals one byte.</li>
+  <li><strong>When not to use UTF-8:</strong> Do not force UTF-8 when a file or external protocol explicitly specifies another encoding. Use the encoding required by that data source.</li>
+ </ul>
+ <p>In modern Python applications, UTF-8 is a strong default for text interchange, but always be explicit at system boundaries when encoding matters.</p>
+</section>
+
+<section>
+ <h2><span class="num">7</span>Common mistakes and production gotchas</h2>
+ <ul>
+  <li><strong>Confusing characters and bytes:</strong> <code>"A"</code> is a <code>str</code>; <code>b"A"</code> is a <code>bytes</code> object.</li>
+  <li><strong>Assuming one character equals one byte:</strong> UTF-8 uses a variable number of bytes.</li>
+  <li><strong>Using the wrong encoding:</strong> Decoding UTF-8 bytes as a different encoding can produce incorrect text or an error.</li>
+  <li><strong>Decoding incomplete chunks:</strong> A network read can end halfway through a multi-byte UTF-8 character. Use an incremental decoder or buffer chunks before decoding.</li>
+  <li><strong>Ignoring decode errors:</strong> Prefer the default strict behavior unless you have a deliberate recovery policy. <code>errors="ignore"</code> can silently discard data.</li>
+  <li><strong>Thinking <code>len(str)</code> is visual character count:</strong> Some displayed symbols use multiple code points, such as a letter plus a combining accent or a joined emoji.</li>
+  <li><strong>Forgetting immutability:</strong> String methods return new strings; they do not modify the original string.</li>
+  <li><strong>Mixing bits and bytes:</strong> 100 Mbps is not 100 MB/s. Divide bits per second by 8 to get bytes per second, before accounting for protocol overhead.</li>
+ </ul>
+</section>
+
+<section>
+ <h2><span class="num">8</span>Comparison — concepts people confuse</h2>
+ <table>
+  <thead><tr><th>Concept</th><th>What it means</th><th>Example</th></tr></thead>
+  <tbody>
+   <tr><td><code>str</code></td><td>Unicode text in Python</td><td><code>"Hello"</code></td></tr>
+   <tr><td><code>bytes</code></td><td>Immutable sequence of byte values</td><td><code>b"Hello"</code></td></tr>
+   <tr><td>Unicode</td><td>Standard assigning code points to characters</td><td><code>U+0041</code></td></tr>
+   <tr><td>UTF-8</td><td>Encoding from Unicode code points to bytes</td><td><code>41</code> for A</td></tr>
+   <tr><td>ASCII</td><td>Older 7-bit character set; its characters have the same byte values in UTF-8</td><td><code>A</code> = decimal 65</td></tr>
+   <tr><td>Bit</td><td>One binary digit</td><td><code>0</code> or <code>1</code></td></tr>
+   <tr><td>Byte</td><td>Eight bits</td><td><code>01000001</code></td></tr>
+  </tbody>
+ </table>
+ <p><strong>Useful distinction:</strong> ASCII is a character set (and encoding); Unicode is a much larger character standard; UTF-8 is an encoding form for Unicode. UTF-8 preserves ASCII byte values for the ASCII range.</p>
+</section>
+
+<section>
+ <h2><span class="num">9</span>Interview questions</h2>
+ <h3>Basic questions</h3>
+ <div class="qa"><strong>1. What is Unicode?</strong><p>Unicode is a standard that assigns code points to characters from writing systems around the world. It gives text a consistent character identity across platforms.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you know Unicode identifies characters, rather than storing them in one specific byte format.</p></div>
+ <div class="qa"><strong>2. What is UTF-8?</strong><p>UTF-8 is a variable-length encoding for Unicode. It represents each code point using one to four bytes.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you can distinguish a character standard from an encoding.</p></div>
+ <div class="qa"><strong>3. What is the difference between <code>str</code> and <code>bytes</code>?</strong><p><code>str</code> represents Unicode text. <code>bytes</code> is a sequence of byte values, often used for files, network payloads and binary data.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you understand Python's text-versus-binary boundary.</p></div>
+ <div class="qa"><strong>4. What does encode() do?</strong><p><code>encode()</code> converts a string into bytes using a chosen encoding. For example, <code>"Hi".encode("utf-8")</code> returns <code>b"Hi"</code>.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you know where encoding happens in an application.</p></div>
+ <div class="qa"><strong>5. What does decode() do?</strong><p><code>decode()</code> converts bytes into a string using the specified encoding. The encoding must match how the bytes were produced.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you understand that bytes alone do not tell Python which text encoding to use.</p></div>
+ <div class="qa"><strong>6. How many bytes does UTF-8 use?</strong><p>UTF-8 uses one to four bytes per Unicode code point. ASCII characters use one byte, while many other characters use two, three or four.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you avoid fixed-width assumptions.</p></div>
+ <div class="qa"><strong>7. What is a byte?</strong><p>A byte is a group of eight bits. It can represent 256 different values, from 0 through 255.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether your understanding of binary data is solid.</p></div>
+ <div class="qa"><strong>8. Are Python strings mutable?</strong><p>No. Python strings are immutable. Operations such as replacement or concatenation produce a new string rather than changing the original object.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you understand object behavior and the cost of repeated string operations.</p></div>
+ <h3>Tricky follow-ups</h3>
+ <div class="qa"><strong>9. Why does <code>len("न")</code> return 1 but the UTF-8 byte length return 3?</strong><p>Python counts one Unicode code point in the string. UTF-8 encodes that code point into three bytes, so the encoded bytes have length three.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you can separate code points from encoded storage size.</p></div>
+ <div class="qa"><strong>10. Does one Unicode character always equal one code point?</strong><p>No. Some user-perceived symbols are made from multiple code points, such as a base letter plus a combining mark. Some emoji are also sequences of code points.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you know the difference between code points and grapheme clusters.</p></div>
+ <div class="qa"><strong>11. What happens if you decode bytes using the wrong encoding?</strong><p>You may get a decoding error, or you may get valid but incorrect characters. The bytes do not reliably identify their own encoding, so the application needs the correct encoding information.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you can debug real-world text corruption.</p></div>
+ <div class="qa"><strong>12. Can a network read split a UTF-8 character?</strong><p>Yes. Network reads return chunks, not necessarily complete text characters. If a multi-byte character is split between chunks, decode incrementally or buffer the bytes until the sequence is complete.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you understand streaming and partial I/O.</p></div>
+ <div class="qa"><strong>13. Is ASCII the same as UTF-8?</strong><p>No. ASCII defines a smaller character set using values from 0 to 127. UTF-8 is a Unicode encoding, but it uses the same byte values for the ASCII range.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you understand backward compatibility and the relationship between encodings.</p></div>
+ <div class="qa"><strong>14. Why should you avoid <code>errors="ignore"</code> by default?</strong><p>It silently drops data that cannot be decoded. That can hide corrupted input or change names, identifiers and business records without an obvious failure.</p><p class="small"><strong>Interviewer is really testing:</strong> Whether you think about data integrity and production debugging.</p></div>
+</section>
+
+<section>
+ <h2><span class="num">10</span>How this connects to other topics</h2>
+ <h3>Topics this depends on</h3>
+ <ul>
+  <li><strong>Binary representation:</strong> Bits and bytes are the low-level units used to represent encoded data.</li>
+  <li><strong>Python object model:</strong> <code>str</code> and <code>bytes</code> are different immutable built-in types.</li>
+  <li><strong>Number systems:</strong> Binary and hexadecimal make byte values easier to inspect.</li>
+ </ul>
+ <h3>Topics this leads to</h3>
+ <ul>
+  <li><strong>File I/O:</strong> Text files encode strings into bytes and decode bytes when reading.</li>
+  <li><strong>HTTP and APIs:</strong> Request and response bodies are bytes; headers and media types describe how to interpret them.</li>
+  <li><strong>Databases and serialization:</strong> Text encoding, JSON, CSV and binary formats affect how application data is stored and exchanged.</li>
+ </ul>
+</section>
+
+<section>
+ <h2><span class="num">11</span>Work link — backend and ingestion systems</h2>
+ <p>“In a backend ingestion pipeline, data may arrive from files or APIs as bytes; I need to decode it using the source's specified encoding before parsing and validating the text, and encode it correctly when writing or transmitting it downstream.”</p>
+ <p class="small">Practical example: a CSV ingestion job can fail or corrupt names if the source encoding is assumed incorrectly. Be explicit about the encoding at the file boundary and handle decoding failures as data-quality errors.</p>
+</section>
+
+<section class="test">
+ <h2><span class="num">12</span>Self-test — recall without looking</h2>
+ <p class="muted">Try answering each question first, then open the answer.</p>
+ <details><summary>1. What is the difference between Unicode and UTF-8?</summary><p>Unicode assigns code points to characters. UTF-8 defines how those code points are encoded into bytes.</p></details>
+ <details><summary>2. How many bits are in 1 byte, and how many bytes are in 1 KiB?</summary><p>1 byte = 8 bits. 1 KiB = 1,024 bytes.</p></details>
+ <details><summary>3. Why can a Python string length differ from its UTF-8 byte length?</summary><p><code>len(str)</code> counts code points, while <code>len(str.encode("utf-8"))</code> counts encoded bytes. A code point can take multiple UTF-8 bytes.</p></details>
+ <details><summary>4. What is the correct order when sending text over a socket?</summary><p>Encode the string into bytes before sending. On the receiving side, collect the bytes and decode them using the agreed encoding.</p></details>
+ <details><summary>5. Why is decoding each network chunk independently risky?</summary><p>A chunk may end in the middle of a multi-byte UTF-8 sequence. Buffer the data or use an incremental decoder so the sequence can be completed by the next chunk.</p></details>
+</section>
+
+<section>
+ <h2>Recap in 5 bullets</h2>
+ <ul>
+  <li><strong>Unicode</strong> identifies characters using code points.</li>
+  <li><strong>UTF-8</strong> converts Unicode code points into one to four bytes.</li>
+  <li><strong>Bit</strong> is 0 or 1; <strong>byte</strong> is 8 bits.</li>
+  <li>Use <code>str.encode()</code> to get bytes and <code>bytes.decode()</code> to get text back.</li>
+  <li>At file, API and network boundaries, use the correct encoding and do not assume one character equals one byte.</li>
+ </ul>
+ <div class="callout good"><strong>One sentence to remember:</strong> Unicode tells me what the character is, UTF-8 tells me how to encode it, and bytes are the data I store or transmit.</div>
+</section>
+
+<footer>Python interview preparation · Self-contained HTML · No external libraries or network dependencies</footer>
+</main>
+</body>
+</html>
