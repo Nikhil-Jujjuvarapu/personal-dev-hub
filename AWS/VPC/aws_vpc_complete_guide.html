@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A practical, end-to-end AWS VPC guide covering addressing, routing, security, endpoints, connectivity, DNS, observability, and production architecture.">
+<title>AWS VPC — Complete Learning & Interview Guide</title>
+<style>
+:root{
+ --ink:#172033;--muted:#596579;--line:#d8e0ea;--paper:#fff;--canvas:#f4f7fb;
+ --navy:#182b49;--blue:#2876c7;--blue2:#eaf3ff;--orange:#ed8b22;--orange2:#fff3e5;
+ --green:#16845b;--green2:#e8f7f0;--purple:#7354b5;--purple2:#f2edfc;
+ --red:#bd4141;--red2:#fff0f0;--teal:#087f8c;--teal2:#e8f7f8;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.62 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+a{color:#155eaa;text-decoration:none}a:hover{text-decoration:underline}
+header{background:linear-gradient(120deg,#132541,#244a72);color:#fff;padding:44px 22px 36px}
+.hero{max-width:1180px;margin:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:.75rem;font-weight:800;color:#b9d7f5}
+h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.08;margin:10px 0 14px;max-width:850px}
+header p{max-width:800px;color:#e2edf8;font-size:1.08rem;margin:0}
+.hero-meta{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.hero-meta span{border:1px solid #7895b7;border-radius:999px;padding:5px 11px;font-size:.8rem;color:#e9f2fb}
+.shell{max-width:1180px;margin:26px auto;padding:0 18px;display:grid;grid-template-columns:245px minmax(0,1fr);gap:24px}
+nav{align-self:start;position:sticky;top:16px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px;max-height:calc(100vh - 32px);overflow:auto}
+nav strong{display:block;margin:0 0 10px;font-size:.9rem}
+nav a{display:block;color:#40516a;padding:5px 7px;border-radius:6px;font-size:.84rem}
+nav a:hover{background:var(--blue2);text-decoration:none}
+main{min-width:0}
+section,.intro-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:25px;margin:0 0 20px;box-shadow:0 3px 12px #1b35500a}
+h2{font-size:1.55rem;line-height:1.25;margin:0 0 15px;color:#173252}
+h3{font-size:1.12rem;margin:22px 0 8px;color:#1b3b5e}
+h4{font-size:1rem;margin:16px 0 6px}
+p{margin:8px 0 12px}
+.lead{font-size:1.05rem;color:#34465f}
+.small{font-size:.88rem;color:var(--muted)}
+.kicker{font-size:.75rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--blue)}
+.callout{padding:13px 15px;border-left:4px solid var(--blue);background:var(--blue2);border-radius:7px;margin:13px 0}
+.warn{border-left-color:var(--orange);background:var(--orange2)}
+.good{border-left-color:var(--green);background:var(--green2)}
+.danger{border-left-color:var(--red);background:var(--red2)}
+.purple{border-left-color:var(--purple);background:var(--purple2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fff}
+.tile b{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:.91rem}
+th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+th{background:#edf3f9;color:#203a59}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+code{background:#edf1f6;border-radius:4px;padding:1px 5px;font-size:.9em}
+pre{background:#17263b;color:#e8f1fc;border-radius:9px;padding:14px;overflow:auto;font-size:.88rem}
+.diagram{border:1px solid #cbd7e5;border-radius:12px;background:#fbfdff;padding:12px;margin:15px 0;overflow:hidden}
+.diagram svg{display:block;width:100%;height:auto;max-height:560px}
+.diagram figcaption{font-size:.82rem;color:var(--muted);padding:8px 4px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--muted);margin:8px 0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:700;background:#eaf1f8;color:#31506f}
+.pill.blue{background:var(--blue2);color:#155eaa}.pill.green{background:var(--green2);color:#146d4b}.pill.orange{background:var(--orange2);color:#97510c}
+.math{font-weight:700;background:#f4f7fb;padding:10px 13px;border-radius:8px;display:block;margin:8px 0}
+details{border:1px solid var(--line);border-radius:8px;padding:11px 13px;margin:9px 0;background:#fff}
+summary{font-weight:700;cursor:pointer;color:#1d4268}
+ul,ol{padding-left:23px}
+li{margin:4px 0}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+footer{max-width:1180px;margin:0 auto;padding:0 18px 35px;color:var(--muted);font-size:.83rem}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.75rem;color:#4d6077}
+@media(max-width:900px){.shell{grid-template-columns:1fr}nav{position:relative;top:auto;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}nav strong{grid-column:1/-1}}
+@media(max-width:600px){header{padding:32px 18px}.shell{padding:0 10px;margin:14px auto}section,.intro-card{padding:17px}.grid2,.grid3{grid-template-columns:1fr}nav{grid-template-columns:1fr 1fr}table{font-size:.8rem}th,td{padding:7px}}
+@media print{
+ body{background:#fff;font-size:10.5pt;color:#111}
+ header{background:#fff;color:#111;padding:18px 0;border-bottom:2px solid #333}
+ header p,.eyebrow{color:#333}.hero-meta span{color:#222;border-color:#aaa}
+ .shell{display:block;max-width:none;margin:0;padding:0}
+ nav{display:none}
+ section,.intro-card{box-shadow:none;break-inside:avoid;border:1px solid #aaa;margin:0 0 12px;padding:15px}
+ h1{font-size:27pt}h2{font-size:17pt}
+ a{color:#111;text-decoration:none}
+ .diagram{break-inside:avoid}
+ details{break-inside:avoid}
+ details>*{display:block}
+ footer{padding:0}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="hero">
+  <div class="eyebrow">AWS Networking · Learning reference · Interview preparation</div>
+  <h1>Amazon VPC: the complete practical guide</h1>
+  <p>Understand how AWS builds isolated networks, assigns IP addresses, routes packets, controls access, connects private workloads to AWS and the internet, and keeps applications available across Availability Zones.</p>
+  <div class="hero-meta"><span>Fundamentals → production design</span><span>Python/backend engineer perspective</span><span>Responsive · print-friendly · offline</span></div>
+ </div>
+</header>
+<div class="shell">
+<nav aria-label="Table of contents">
+ <strong>On this page</strong>
+ <a href="#mental-model">1. Mental model</a><a href="#addressing">2. CIDR & IPs</a>
+ <a href="#subnets">3. Subnets & AZs</a><a href="#routing">4. Route tables</a>
+ <a href="#internet">5. IGW & NAT</a><a href="#security">6. SG & NACL</a>
+ <a href="#eni">7. ENI & Lambda</a><a href="#endpoints">8. VPC endpoints</a>
+ <a href="#connectivity">9. Peering & Transit Gateway</a><a href="#dns">10. DNS & DHCP</a>
+ <a href="#observability">11. Flow Logs & troubleshooting</a><a href="#ipv6">12. IPv6</a>
+ <a href="#architecture">13. Production architecture</a><a href="#failure">14. Failure modes</a>
+ <a href="#aws-map">15. AWS services map</a><a href="#interview">16. Interview practice</a>
+ <a href="#self-test">17. Self-test</a><a href="#recap">18. Recap</a>
+</nav>
+<main>
+<div class="intro-card">
+ <div class="kicker">How to use this guide</div>
+ <p class="lead">Read the packet path, not just the service definitions. For every network question, ask: <b>What is the source IP? What is the destination IP? Which route wins? Which security rule allows it? What component performs address translation?</b></p>
+ <div class="callout good"><b>Important mental model:</b> A VPC is the network boundary. Subnets place resources in Availability Zones. Route tables choose the next hop. Security Groups and NACLs filter traffic. ENIs attach network identity to resources. Gateways and endpoints provide paths to other networks or AWS services.</div>
+</div>
+
+<section id="mental-model">
+ <div class="kicker">01 · Foundation</div><h2>What is a VPC?</h2>
+ <p><b>Amazon Virtual Private Cloud (VPC)</b> is a logically isolated virtual network in an AWS Region where you choose IP ranges, create subnets, configure routes, and apply network security.</p>
+ <p>A useful analogy: the VPC is a private campus; subnets are buildings or zones; route tables are signposts; gateways are exits; security controls are guards; ENIs are the network sockets through which resources connect.</p>
+ <figure class="diagram">
+ <svg viewBox="0 0 900 340" role="img" aria-label="VPC contains two Availability Zones, each with public and private subnets, route tables and EC2 instances">
+ <defs><marker id="arr1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#2876c7"/></marker></defs>
+ <rect x="15" y="15" width="870" height="310" rx="16" fill="#f1f6fc" stroke="#2876c7" stroke-width="2.5"/>
+ <text x="35" y="43" font-size="18" font-weight="bold" fill="#173252">AWS Region · VPC 10.0.0.0/16</text>
+ <rect x="38" y="65" width="395" height="235" rx="12" fill="#fff" stroke="#7e9bb9" stroke-dasharray="7 4"/>
+ <text x="55" y="91" font-size="16" font-weight="bold" fill="#31506f">Availability Zone A</text>
+ <rect x="58" y="108" width="170" height="165" rx="9" fill="#fff3e5" stroke="#ed8b22" stroke-width="2"/>
+ <text x="72" y="133" font-size="14" font-weight="bold" fill="#96530e">Public subnet</text>
+ <text x="72" y="153" font-size="12" fill="#6d4a27">10.0.1.0/24</text>
+ <rect x="79" y="174" width="128" height="72" rx="7" fill="#fff" stroke="#ed8b22"/>
+ <text x="143" y="199" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">Load balancer</text><text x="143" y="218" text-anchor="middle" font-size="11" fill="#555">ENI + private IP</text>
+ <rect x="245" y="108" width="170" height="165" rx="9" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/>
+ <text x="259" y="133" font-size="14" font-weight="bold" fill="#155eaa">Private subnet</text>
+ <text x="259" y="153" font-size="12" fill="#31506f">10.0.11.0/24</text>
+ <rect x="266" y="174" width="128" height="72" rx="7" fill="#fff" stroke="#2876c7"/>
+ <text x="330" y="199" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">App server</text><text x="330" y="218" text-anchor="middle" font-size="11" fill="#555">EC2 / ECS</text>
+ <rect x="467" y="65" width="395" height="235" rx="12" fill="#fff" stroke="#7e9bb9" stroke-dasharray="7 4"/>
+ <text x="484" y="91" font-size="16" font-weight="bold" fill="#31506f">Availability Zone B</text>
+ <rect x="487" y="108" width="170" height="165" rx="9" fill="#fff3e5" stroke="#ed8b22" stroke-width="2"/>
+ <text x="501" y="133" font-size="14" font-weight="bold" fill="#96530e">Public subnet</text>
+ <text x="501" y="153" font-size="12" fill="#6d4a27">10.0.2.0/24</text>
+ <rect x="508" y="174" width="128" height="72" rx="7" fill="#fff" stroke="#ed8b22"/>
+ <text x="572" y="199" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">NAT Gateway</text><text x="572" y="218" text-anchor="middle" font-size="11" fill="#555">Elastic IP</text>
+ <rect x="674" y="108" width="170" height="165" rx="9" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/>
+ <text x="688" y="133" font-size="14" font-weight="bold" fill="#155eaa">Private subnet</text>
+ <text x="688" y="153" font-size="12" fill="#31506f">10.0.12.0/24</text>
+ <rect x="695" y="174" width="128" height="72" rx="7" fill="#fff" stroke="#2876c7"/>
+ <text x="759" y="199" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">DB instance</text><text x="759" y="218" text-anchor="middle" font-size="11" fill="#555">RDS / ENI</text>
+ <path d="M207 210H266" stroke="#2876c7" stroke-width="2.5" marker-end="url(#arr1)"/><path d="M636 210H695" stroke="#2876c7" stroke-width="2.5" marker-end="url(#arr1)"/>
+ </svg>
+ <figcaption>Conceptual layout, not a deployable reference architecture. AWS service tiles use readable labels and custom vector styling rather than official AWS icon artwork.</figcaption>
+ </figure>
+ <div class="grid3">
+  <div class="tile"><b>VPC scope</b>One Region. A VPC can span multiple Availability Zones.</div>
+  <div class="tile"><b>Subnet scope</b>One Availability Zone only. A subnet cannot stretch across AZs.</div>
+  <div class="tile"><b>IP identity</b>Resources communicate through network interfaces and their IP addresses.</div>
+ </div>
+ <div class="callout warn"><b>Correction to a common shortcut:</b> “Public subnet” does not mean every resource in it is automatically public. Public reachability requires a route to an Internet Gateway, a public IPv4/EIP (or suitable IPv6 path), and permissive security rules.</div>
+</section>
+
+<section id="addressing">
+ <div class="kicker">02 · Address planning</div><h2>CIDR, IPv4 and subnet calculations</h2>
+ <p>CIDR (Classless Inter-Domain Routing) represents an IP range. For IPv4, an address has 32 bits. The prefix tells you how many bits identify the network.</p>
+ <span class="math">Total IPv4 addresses = 2<sup>(32 − prefix)</sup></span>
+ <table><thead><tr><th>CIDR</th><th>Total addresses</th><th>AWS usable IPv4 addresses in a subnet</th><th>Typical use</th></tr></thead><tbody>
+ <tr><td><code>/16</code></td><td>65,536</td><td>Not usually a subnet size; VPC range example</td><td>VPC address space</td></tr>
+ <tr><td><code>/20</code></td><td>4,096</td><td>4,091</td><td>Large subnet</td></tr>
+ <tr><td><code>/24</code></td><td>256</td><td>251</td><td>Common subnet size</td></tr>
+ <tr><td><code>/26</code></td><td>64</td><td>59</td><td>Smaller subnet</td></tr>
+ <tr><td><code>/28</code></td><td>16</td><td>11</td><td>Smallest IPv4 subnet AWS supports</td></tr>
+ </tbody></table>
+ <div class="callout"><b>AWS reserves 5 IPv4 addresses in every subnet:</b> the first four addresses and the last address. For <code>10.0.1.0/24</code>, AWS reserves <code>.0</code>, <code>.1</code>, <code>.2</code>, <code>.3</code>, and <code>.255</code>. Usable = 256 − 5 = 251.</div>
+ <h3>Example 1: split a /24 into four /26 subnets</h3>
+ <p>A /26 has 64 addresses. The block increment in the last octet is 64.</p>
+ <pre>10.0.1.0/24
+ ├── 10.0.1.0/26     .0  – .63
+ ├── 10.0.1.64/26    .64 – .127
+ ├── 10.0.1.128/26   .128– .191
+ └── 10.0.1.192/26   .192– .255</pre>
+ <p>Each /26 has 64 total addresses and 59 AWS-usable IPv4 addresses.</p>
+ <h3>Example 2: choose a VPC range</h3>
+ <p>Suppose the VPC is <code>10.20.0.0/16</code>. Allocate distinct subnet blocks such as <code>10.20.1.0/24</code>, <code>10.20.2.0/24</code>, and <code>10.20.11.0/24</code>. Avoid overlapping ranges with on-premises networks or other VPCs you may later connect.</p>
+ <div class="callout danger"><b>Address planning rule:</b> avoid choosing a VPC CIDR that overlaps with corporate networks, VPN-connected networks, or likely peered VPCs. Overlap makes ordinary routing between those ranges ambiguous or unsupported.</div>
+ <h3>Private IPv4 ranges (RFC 1918)</h3>
+ <ul><li><code>10.0.0.0/8</code></li><li><code>172.16.0.0/12</code> (172.16.0.0–172.31.255.255)</li><li><code>192.168.0.0/16</code></li></ul>
+ <p><b>Do not assume every 172.x address is private.</b> For example, <code>172.32.0.0/16</code> is outside the RFC 1918 private range.</p>
+</section>
+
+<section id="subnets">
+ <div class="kicker">03 · Segmentation</div><h2>Subnets, Availability Zones and tiers</h2>
+ <p>A subnet is a contiguous slice of the VPC CIDR and belongs to exactly one AZ. A subnet is considered public or private based mainly on its effective route table—not on its name.</p>
+ <div class="grid2">
+  <div class="tile"><b><span class="pill orange">Public subnet</span></b>Has a route such as <code>0.0.0.0/0 → igw-...</code>. Often hosts internet-facing load balancers or NAT Gateways. A resource still needs a public address and allowed security rules to be reachable from the internet.</div>
+  <div class="tile"><b><span class="pill blue">Private subnet</span></b>Does not route directly to an IGW. May use <code>0.0.0.0/0 → NAT Gateway</code> for outbound IPv4 internet access. Common for application servers and internal services.</div>
+  <div class="tile"><b><span class="pill green">Isolated subnet</span></b>Has no route to an internet gateway or NAT gateway. It may still communicate with other VPC ranges or explicitly configured endpoints. Common for databases with tightly controlled dependencies.</div>
+  <div class="tile"><b>AZ resilience</b>Deploy equivalent subnets and workloads in at least two AZs when availability requirements justify the extra cost and operational complexity.</div>
+ </div>
+ <h3>Typical three-tier separation</h3>
+ <figure class="diagram">
+ <svg viewBox="0 0 820 280" role="img" aria-label="Three tier subnet design across two availability zones">
+ <rect x="8" y="8" width="804" height="264" rx="14" fill="#f4f8fc" stroke="#2876c7" stroke-width="2"/>
+ <text x="26" y="32" font-size="16" font-weight="bold" fill="#173252">VPC · three logical tiers across two AZs</text>
+ <g font-size="13" font-weight="bold" text-anchor="middle">
+ <rect x="25" y="50" width="770" height="54" rx="8" fill="#fff2e2" stroke="#ed8b22"/><text x="410" y="72" fill="#98510d">Public tier · ALB / NAT Gateway</text><text x="410" y="91" fill="#78512b" font-size="11">Ingress and controlled egress</text>
+ <rect x="25" y="115" width="770" height="54" rx="8" fill="#eaf3ff" stroke="#2876c7"/><text x="410" y="137" fill="#155eaa">Private application tier · EC2 / ECS / EKS / Lambda ENIs</text><text x="410" y="156" fill="#31506f" font-size="11">Business logic; no direct inbound internet route</text>
+ <rect x="25" y="180" width="770" height="54" rx="8" fill="#e8f7f0" stroke="#16845b"/><text x="410" y="202" fill="#146d4b">Isolated data tier · RDS / ElastiCache</text><text x="410" y="221" fill="#315d4b" font-size="11">Only required application-to-data paths</text>
+ </g>
+ <path d="M410 104V115M410 169V180" stroke="#2876c7" stroke-width="2"/>
+ <text x="35" y="257" font-size="11" fill="#596579">Repeat each tier in AZ-a and AZ-b; this view compresses the AZ split to show the security layers.</text>
+ </svg><figcaption>Production deployments usually create separate subnet sets per AZ: public-a/public-b, app-a/app-b, and data-a/data-b.</figcaption>
+ </figure>
+ <h3>How to think about subnet placement</h3>
+ <ul><li>Put internet-facing load balancers in public subnets across multiple AZs.</li><li>Put application compute in private subnets.</li><li>Put databases in private/isolated DB subnets and use a DB subnet group spanning AZs where required.</li><li>Reserve enough free IP addresses for scaling, replacements, managed service ENIs and maintenance operations.</li></ul>
+</section>
+
+<section id="routing">
+ <div class="kicker">04 · Packet forwarding</div><h2>Route tables and longest-prefix match</h2>
+ <p>A route table is a set of destination CIDRs and targets. When a packet leaves a subnet, AWS evaluates the associated route table and chooses the most specific matching destination (longest-prefix match).</p>
+ <table><thead><tr><th>Destination</th><th>Target</th><th>Meaning</th></tr></thead><tbody>
+ <tr><td><code>10.20.0.0/16</code></td><td><code>local</code></td><td>Traffic for the VPC CIDR stays within the VPC routing fabric.</td></tr>
+ <tr><td><code>0.0.0.0/0</code></td><td><code>igw-...</code></td><td>Default IPv4 route to the internet gateway.</td></tr>
+ <tr><td><code>0.0.0.0/0</code></td><td><code>nat-...</code></td><td>Default IPv4 route to a NAT Gateway.</td></tr>
+ <tr><td><code>pl-...</code></td><td><code>vpce-...</code></td><td>Prefix-list route to a Gateway Endpoint, for supported services.</td></tr>
+ <tr><td><code>192.168.0.0/16</code></td><td>VPN / TGW</td><td>Route toward an attached private network.</td></tr>
+ </tbody></table>
+ <div class="callout good"><b>The local route is important:</b> every VPC route table includes a route for the VPC's CIDR with target <code>local</code>. That enables routing between subnets in the same VPC. It does not bypass Security Groups or NACLs.</div>
+ <h3>Route selection example</h3>
+ <pre>Routes:
+10.20.0.0/16  → local
+10.20.11.0/24 → tgw-123
+0.0.0.0/0     → nat-456
+
+Destination 10.20.11.42 matches /16 and /24.
+The /24 is more specific, so it wins.</pre>
+ <h3>Subnet association</h3>
+ <ul><li>Each subnet is associated with one route table at a time.</li><li>If you do not explicitly associate a subnet with a custom route table, it uses the VPC main route table.</li><li>Different subnet tiers should normally have different route tables because their egress requirements differ.</li><li>A route being present does not guarantee connectivity: security rules, address assignment, target health and return routing must also work.</li></ul>
+</section>
+
+<section id="internet">
+ <div class="kicker">05 · Internet connectivity</div><h2>Internet Gateway vs NAT Gateway</h2>
+ <div class="grid2">
+  <div class="tile"><b>Internet Gateway (IGW)</b>Horizontally scaled, redundant VPC component that enables communication between the VPC and the internet. Attach it to the VPC; route tables point to it. It does not automatically make every resource public.</div>
+  <div class="tile"><b>NAT Gateway</b>Managed network address translation for outbound IPv4 connections from private subnets. It allows private resources to initiate internet connections while preventing unsolicited internet-initiated connections through that NAT path.</div>
+ </div>
+ <figure class="diagram">
+ <svg viewBox="0 0 880 360" role="img" aria-label="Internet gateway public access and NAT gateway private outbound access">
+ <defs><marker id="arr2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#2876c7"/></marker></defs>
+ <rect x="12" y="12" width="856" height="336" rx="14" fill="#f5f8fc" stroke="#2876c7" stroke-width="2"/>
+ <text x="30" y="39" font-size="17" font-weight="bold" fill="#173252">Internet access patterns</text>
+ <circle cx="100" cy="180" r="48" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/><text x="100" y="175" text-anchor="middle" font-size="14" font-weight="bold" fill="#155eaa">Internet</text><text x="100" y="194" text-anchor="middle" font-size="11" fill="#31506f">public network</text>
+ <rect x="215" y="70" width="290" height="105" rx="10" fill="#fff3e5" stroke="#ed8b22" stroke-width="2"/><text x="360" y="96" text-anchor="middle" font-size="15" font-weight="bold" fill="#96510d">Public subnet</text><text x="360" y="120" text-anchor="middle" font-size="12" fill="#6d4a27">Route: 0.0.0.0/0 → IGW</text><rect x="270" y="133" width="180" height="30" rx="5" fill="#fff" stroke="#ed8b22"/><text x="360" y="153" text-anchor="middle" font-size="12" fill="#333">Public ALB / public EC2</text>
+ <rect x="215" y="205" width="290" height="105" rx="10" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/><text x="360" y="231" text-anchor="middle" font-size="15" font-weight="bold" fill="#155eaa">Private subnet</text><text x="360" y="255" text-anchor="middle" font-size="12" fill="#31506f">Route: 0.0.0.0/0 → NAT</text><rect x="270" y="268" width="180" height="30" rx="5" fill="#fff" stroke="#2876c7"/><text x="360" y="288" text-anchor="middle" font-size="12" fill="#333">Private app instance</text>
+ <rect x="575" y="220" width="150" height="72" rx="9" fill="#fff" stroke="#ed8b22" stroke-width="2"/><text x="650" y="248" text-anchor="middle" font-size="14" font-weight="bold" fill="#96510d">NAT Gateway</text><text x="650" y="268" text-anchor="middle" font-size="11" fill="#555">Public subnet + EIP</text>
+ <rect x="575" y="80" width="150" height="72" rx="9" fill="#fff" stroke="#2876c7" stroke-width="2"/><text x="650" y="108" text-anchor="middle" font-size="14" font-weight="bold" fill="#155eaa">Internet Gateway</text><text x="650" y="128" text-anchor="middle" font-size="11" fill="#555">Attached to VPC</text>
+ <path d="M148 180H180V122H215" stroke="#2876c7" stroke-width="2.5" fill="none" marker-end="url(#arr2)"/>
+ <path d="M505 122H575" stroke="#2876c7" stroke-width="2.5" fill="none" marker-end="url(#arr2)"/>
+ <path d="M505 257H575" stroke="#16845b" stroke-width="2.5" fill="none" marker-end="url(#arr2)"/>
+ <path d="M650 220V152" stroke="#16845b" stroke-width="2.5" stroke-dasharray="6 4" fill="none" marker-end="url(#arr2)"/>
+ <text x="760" y="103" font-size="11" fill="#596579">Inbound / outbound</text><text x="760" y="120" font-size="11" fill="#596579">subject to routes,</text><text x="760" y="137" font-size="11" fill="#596579">addresses, SG/NACL</text>
+ <text x="760" y="250" font-size="11" fill="#596579">Private-initiated</text><text x="760" y="267" font-size="11" fill="#596579">outbound IPv4</text>
+ </svg><figcaption>Conceptual route path. Real traffic also passes through subnet NACLs and ENI Security Groups. The IGW is attached to the VPC, not to an individual subnet.</figcaption>
+ </figure>
+ <h3>Public inbound request: step by step</h3>
+ <ol><li>Client resolves the application DNS name to a public address.</li><li>Traffic reaches the internet-facing load balancer's public-facing endpoint.</li><li>The IGW provides the VPC's internet connectivity. For IPv4, AWS maps the public IPv4 address to the resource's private IPv4 address.</li><li>Subnet NACL and the load balancer Security Group must allow the relevant traffic.</li><li>The load balancer forwards to a private application target. The app's Security Group should allow traffic from the load balancer's Security Group.</li></ol>
+ <h3>Private instance outbound request: step by step</h3>
+ <ol><li>Private instance sends a packet to a public destination.</li><li>Its subnet route table matches <code>0.0.0.0/0 → NAT Gateway</code>.</li><li>NAT Gateway translates the source private IPv4 address/port to its public Elastic IP/port.</li><li>The NAT Gateway's public subnet route table sends the packet to the IGW.</li><li>Response traffic returns to the NAT Gateway, which maps it back to the originating private connection.</li></ol>
+ <div class="callout warn"><b>NAT is not an inbound publishing mechanism.</b> It supports return traffic for connections initiated from inside. To expose an application, use an appropriate public entry point such as an internet-facing load balancer, with deliberate security rules.</div>
+ <h3>Per-AZ NAT design</h3>
+ <p>For high availability, a common design has one NAT Gateway in each AZ and each private subnet routes to the NAT Gateway in its own AZ. This avoids cross-AZ dependency and data transfer charges in many designs, but increases the number of NAT Gateways and hourly cost.</p>
+ <table><thead><tr><th>Design</th><th>Benefit</th><th>Trade-off</th></tr></thead><tbody><tr><td>One NAT Gateway shared by AZs</td><td>Lower fixed hourly cost</td><td>AZ dependency, cross-AZ data transfer and possible bottleneck/impact if its AZ fails</td></tr><tr><td>One NAT Gateway per AZ</td><td>Better AZ isolation and resilience</td><td>Higher fixed hourly cost; each gateway needs monitoring</td></tr></tbody></table>
+ <p class="small">NAT Gateway pricing, bandwidth characteristics and data-processing charges vary by Region and change over time. Check the current AWS pricing page before estimating production cost.</p>
+</section>
+
+<section id="security">
+ <div class="kicker">06 · Network security</div><h2>Security Groups vs Network ACLs</h2>
+ <p>Both control network traffic, but they operate differently.</p>
+ <table><thead><tr><th>Property</th><th>Security Group (SG)</th><th>Network ACL (NACL)</th></tr></thead><tbody>
+ <tr><td>Scope</td><td>Attached to network interfaces/resources</td><td>Associated with a subnet</td></tr>
+ <tr><td>State</td><td><b>Stateful</b>: response traffic is automatically allowed</td><td><b>Stateless</b>: inbound and outbound rules evaluated separately</td></tr>
+ <tr><td>Rules</td><td>Allow rules only</td><td>Allow and deny rules</td></tr>
+ <tr><td>Evaluation</td><td>All applicable SG rules are evaluated together</td><td>Rules processed in ascending rule-number order; first match wins</td></tr>
+ <tr><td>Default</td><td>Default SG allows outbound; inbound allows from same SG (new SGs have no inbound rules)</td><td>Default NACL allows all inbound and outbound; custom NACLs start with deny-all behavior unless rules are added</td></tr>
+ <tr><td>Best use</td><td>Workload-level least-privilege access</td><td>Subnet-level coarse guardrail or explicit deny</td></tr>
+ </tbody></table>
+ <figure class="diagram">
+ <svg viewBox="0 0 820 240" role="img" aria-label="Security Group attached to ENI and Network ACL attached to subnet">
+ <rect x="10" y="10" width="800" height="220" rx="12" fill="#f5f8fc" stroke="#b9c9d9"/>
+ <rect x="35" y="55" width="340" height="145" rx="10" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/>
+ <text x="205" y="82" text-anchor="middle" font-size="16" font-weight="bold" fill="#155eaa">Subnet boundary</text>
+ <rect x="60" y="105" width="125" height="68" rx="8" fill="#fff" stroke="#2876c7"/><text x="122" y="133" text-anchor="middle" font-size="13" font-weight="bold">EC2 / ENI</text><text x="122" y="151" text-anchor="middle" font-size="11">10.0.1.10</text>
+ <rect x="205" y="105" width="145" height="68" rx="8" fill="#fff" stroke="#16845b"/><text x="277" y="132" text-anchor="middle" font-size="13" font-weight="bold" fill="#146d4b">Security Group</text><text x="277" y="151" text-anchor="middle" font-size="11">attached to ENI</text>
+ <path d="M185 139H205" stroke="#16845b" stroke-width="2"/>
+ <rect x="440" y="55" width="340" height="145" rx="10" fill="#fff3e5" stroke="#ed8b22" stroke-width="2"/>
+ <text x="610" y="82" text-anchor="middle" font-size="16" font-weight="bold" fill="#96510d">Subnet boundary filter</text>
+ <rect x="475" y="105" width="270" height="68" rx="8" fill="#fff" stroke="#ed8b22"/><text x="610" y="133" text-anchor="middle" font-size="14" font-weight="bold">Network ACL</text><text x="610" y="153" text-anchor="middle" font-size="11">inbound + outbound rules</text>
+ <path d="M375 126H440" stroke="#596579" stroke-width="2" stroke-dasharray="5 4"/>
+ <text x="410" y="35" text-anchor="middle" font-size="11" fill="#596579">Conceptual layers</text>
+ </svg><figcaption>Traffic crossing a subnet boundary is evaluated by the subnet NACL; traffic to/from an ENI is evaluated by its Security Groups. Exact packet processing includes both directions and route selection.</figcaption>
+ </figure>
+ <h3>Example: web → app → database</h3>
+ <pre>ALB Security Group:
+  Inbound: TCP 443 from 0.0.0.0/0
+  Outbound: TCP 8000 to App-SG
+
+App Security Group:
+  Inbound: TCP 8000 from ALB-SG
+  Outbound: TCP 5432 to DB-SG
+
+DB Security Group:
+  Inbound: TCP 5432 from App-SG
+  Outbound: only required responses / dependencies</pre>
+ <p>Referencing another Security Group is generally safer than hardcoding changing instance IP addresses. For PostgreSQL, the standard port is TCP 5432, but allow only the actual source workload that needs it.</p>
+ <h3>Why stateless NACLs surprise people</h3>
+ <p>Suppose a client connects to TCP port 443. The response uses an ephemeral client-side destination port. A custom NACL must allow the forward path and the return path, including the appropriate ephemeral port range. A Security Group tracks connection state, so you do not create a separate reverse allow rule for response traffic.</p>
+ <div class="callout warn"><b>Interview trap:</b> NACLs are not simply “the outer firewall” and Security Groups “the inner firewall.” That analogy is helpful, but the precise facts are subnet association, ENI attachment, statelessness and statefulness.</div>
+</section>
+
+<section id="eni">
+ <div class="kicker">07 · Network identity</div><h2>Elastic Network Interface (ENI)</h2>
+ <p>An ENI is a virtual network interface in a subnet. It provides a resource with network identity and connectivity: private IPv4 addresses, optional public IPv4 association, IPv6 addresses, a MAC address, Security Groups and source/destination-check settings.</p>
+ <div class="callout"><b>Analogy:</b> a computer is the EC2 instance; the ENI is its network card. The subnet supplies the IP range; the ENI receives an address from that range.</div>
+ <figure class="diagram">
+ <svg viewBox="0 0 820 235" role="img" aria-label="EC2 instance connected to ENI with private IP and security group in a subnet">
+ <rect x="10" y="10" width="800" height="215" rx="12" fill="#f5f8fc" stroke="#2876c7" stroke-width="2"/>
+ <text x="30" y="37" font-size="16" font-weight="bold" fill="#173252">Subnet 10.20.11.0/24 · AZ-a</text>
+ <rect x="50" y="75" width="205" height="110" rx="10" fill="#fff" stroke="#ed8b22" stroke-width="2"/><text x="152" y="108" text-anchor="middle" font-size="15" font-weight="bold">EC2 instance</text><text x="152" y="131" text-anchor="middle" font-size="12" fill="#596579">Application process</text><text x="152" y="153" text-anchor="middle" font-size="11" fill="#596579">Compute</text>
+ <path d="M255 130H330" stroke="#2876c7" stroke-width="3"/>
+ <rect x="330" y="65" width="230" height="130" rx="10" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/><text x="445" y="94" text-anchor="middle" font-size="15" font-weight="bold" fill="#155eaa">Elastic Network Interface</text><text x="445" y="121" text-anchor="middle" font-size="12">Private IP: 10.20.11.25</text><text x="445" y="142" text-anchor="middle" font-size="12">MAC · SG · IPv6 (optional)</text><text x="445" y="165" text-anchor="middle" font-size="11" fill="#596579">Network identity</text>
+ <rect x="615" y="83" width="150" height="95" rx="9" fill="#e8f7f0" stroke="#16845b" stroke-width="2"/><text x="690" y="115" text-anchor="middle" font-size="14" font-weight="bold" fill="#146d4b">Security Group</text><text x="690" y="137" text-anchor="middle" font-size="11">Inbound / outbound</text><text x="690" y="154" text-anchor="middle" font-size="11">rules apply to ENI</text>
+ <path d="M560 130H615" stroke="#16845b" stroke-width="2"/>
+ </svg><figcaption>One EC2 instance can have one or more ENIs, subject to instance-type limits. An ENI normally belongs to one subnet/AZ.</figcaption>
+ </figure>
+ <h3>How ENIs matter in real systems</h3>
+ <ul><li>EC2 instances receive network connectivity through ENIs.</li><li>RDS and other managed services use network interfaces in your VPC so they can communicate privately.</li><li>Lambda functions configured for VPC access use AWS-managed Hyperplane networking and ENIs to reach resources in selected subnets.</li><li>ENI limits, available subnet IPs and security rules can affect deployments and scaling.</li></ul>
+ <h3>Lambda in a VPC: the important nuance</h3>
+ <p>Lambda does not create a brand-new ENI for every invocation. AWS uses Hyperplane networking to share/manage network interfaces for VPC connectivity. The number of ENIs is not equal to the number of concurrent executions. However, subnet IP capacity and the selected subnet/AZ design still matter.</p>
+ <div class="callout warn"><b>Do not use the old oversimplification:</b> “Every Lambda execution consumes one private IP.” That is incorrect. Think in terms of Hyperplane-managed network interfaces and capacity planning, not one IP per invocation.</div>
+ <p>When a Lambda function is attached to a VPC, its outbound access is governed by the subnet routes and network controls. VPC attachment does not automatically give it internet access. A private subnet generally needs NAT for public IPv4 internet egress, or VPC endpoints for supported AWS services.</p>
+</section>
+
+<section id="endpoints">
+ <div class="kicker">08 · Private access to AWS services</div><h2>VPC Endpoints: Gateway vs Interface</h2>
+ <p>A VPC endpoint lets resources access supported AWS services without sending that service traffic through a public internet path. This can reduce exposure and, depending on the service and design, avoid NAT data-processing costs.</p>
+ <table><thead><tr><th>Endpoint type</th><th>How it works</th><th>Common services</th><th>Key trade-off</th></tr></thead><tbody>
+ <tr><td><b>Gateway endpoint</b></td><td>Adds a prefix-list route to selected route tables. No endpoint ENI.</td><td>Amazon S3, DynamoDB</td><td>No hourly endpoint charge in the usual model; service support is limited to these gateway endpoint services.</td></tr>
+ <tr><td><b>Interface endpoint</b></td><td>Creates endpoint network interfaces (ENIs) in selected subnets; powered by AWS PrivateLink. DNS can resolve service names to private endpoint IPs.</td><td>Many services, e.g. SQS, SNS, Secrets Manager, CloudWatch APIs, ECR APIs</td><td>Hourly and data-processing charges; endpoint SG and DNS must be configured.</td></tr>
+ </tbody></table>
+ <figure class="diagram">
+ <svg viewBox="0 0 850 300" role="img" aria-label="Private subnet reaches S3 through gateway endpoint and Secrets Manager through interface endpoint">
+ <rect x="10" y="10" width="830" height="280" rx="13" fill="#f5f8fc" stroke="#2876c7" stroke-width="2"/>
+ <text x="28" y="38" font-size="16" font-weight="bold" fill="#173252">Private subnet · no public internet route required for these endpoint paths</text>
+ <rect x="35" y="75" width="190" height="160" rx="9" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/><text x="130" y="102" text-anchor="middle" font-size="14" font-weight="bold" fill="#155eaa">Private workload</text><text x="130" y="128" text-anchor="middle" font-size="12">EC2 / ECS / Lambda</text><text x="130" y="151" text-anchor="middle" font-size="11">10.20.11.25</text><text x="130" y="198" text-anchor="middle" font-size="11" fill="#596579">Subnet route table</text>
+ <rect x="315" y="65" width="205" height="78" rx="9" fill="#e8f7f0" stroke="#16845b" stroke-width="2"/><text x="417" y="92" text-anchor="middle" font-size="14" font-weight="bold" fill="#146d4b">Gateway endpoint</text><text x="417" y="114" text-anchor="middle" font-size="12">Route-table prefix list</text>
+ <rect x="315" y="165" width="205" height="78" rx="9" fill="#f2edfc" stroke="#7354b5" stroke-width="2"/><text x="417" y="192" text-anchor="middle" font-size="14" font-weight="bold" fill="#63469e">Interface endpoint</text><text x="417" y="214" text-anchor="middle" font-size="12">Private ENI + endpoint SG</text>
+ <rect x="610" y="65" width="190" height="78" rx="9" fill="#fff" stroke="#16845b" stroke-width="2"/><text x="705" y="96" text-anchor="middle" font-size="15" font-weight="bold">Amazon S3</text><text x="705" y="118" text-anchor="middle" font-size="11">Gateway endpoint target</text>
+ <rect x="610" y="165" width="190" height="78" rx="9" fill="#fff" stroke="#7354b5" stroke-width="2"/><text x="705" y="196" text-anchor="middle" font-size="15" font-weight="bold">Secrets Manager</text><text x="705" y="218" text-anchor="middle" font-size="11">PrivateLink service</text>
+ <path d="M225 130H315" stroke="#16845b" stroke-width="2.5"/><path d="M520 104H610" stroke="#16845b" stroke-width="2.5"/>
+ <path d="M225 190H315" stroke="#7354b5" stroke-width="2.5"/><path d="M520 204H610" stroke="#7354b5" stroke-width="2.5"/>
+ <text x="28" y="265" font-size="11" fill="#596579">The exact service list and endpoint support differ by Region and endpoint type.</text>
+ </svg><figcaption>Illustrative paths. Endpoint policy, IAM policy, resource policy, DNS, Security Groups and route tables can all affect access.</figcaption>
+ </figure>
+ <h3>Gateway endpoint setup (conceptually)</h3>
+ <ol><li>Create a Gateway endpoint for S3 or DynamoDB in the VPC.</li><li>Select the route tables used by the private subnets.</li><li>A prefix-list route is added to those route tables.</li><li>Use IAM and endpoint policies to restrict which resources/actions are allowed.</li></ol>
+ <h3>Interface endpoint setup (conceptually)</h3>
+ <ol><li>Create the endpoint for the target AWS service.</li><li>Choose VPC subnets (often one per AZ for resilience).</li><li>Attach an endpoint Security Group that permits the client traffic, commonly TCP 443 from the workload SG/CIDR.</li><li>Enable private DNS where appropriate so standard service hostnames resolve to private endpoint addresses.</li></ol>
+ <div class="callout warn"><b>Endpoint does not mean “all AWS traffic is private.”</b> Only traffic to the supported service and correctly resolved endpoint path uses it. Validate DNS, endpoint policy, IAM, resource policy and endpoint SG.</div>
+</section>
+
+<section id="connectivity">
+ <div class="kicker">09 · Connecting networks</div><h2>VPC Peering vs Transit Gateway</h2>
+ <div class="grid2">
+  <div class="tile"><b>VPC Peering</b>Private one-to-one connectivity between two VPCs. Add routes on both sides. Peering is non-transitive: if A peers with B and B peers with C, A does not automatically reach C through B.</div>
+  <div class="tile"><b>Transit Gateway (TGW)</b>A regional network hub that connects many VPCs and supported on-premises networks. Uses attachments and TGW route tables to control propagation and routing.</div>
+ </div>
+ <figure class="diagram">
+ <svg viewBox="0 0 850 275" role="img" aria-label="VPC peering mesh compared with Transit Gateway hub and spoke">
+ <text x="20" y="25" font-size="15" font-weight="bold" fill="#173252">Peering: point-to-point links</text>
+ <rect x="20" y="45" width="125" height="65" rx="8" fill="#eaf3ff" stroke="#2876c7"/><text x="82" y="82" text-anchor="middle" font-size="14">VPC A</text>
+ <rect x="350" y="45" width="125" height="65" rx="8" fill="#eaf3ff" stroke="#2876c7"/><text x="412" y="82" text-anchor="middle" font-size="14">VPC B</text>
+ <rect x="185" y="165" width="125" height="65" rx="8" fill="#eaf3ff" stroke="#2876c7"/><text x="247" y="202" text-anchor="middle" font-size="14">VPC C</text>
+ <path d="M145 77H350M82 110L205 165M412 110L290 165" stroke="#2876c7" stroke-width="2.5"/>
+ <line x1="500" y1="30" x2="500" y2="250" stroke="#cbd7e5" stroke-width="1.5"/>
+ <text x="530" y="25" font-size="15" font-weight="bold" fill="#173252">Transit Gateway: hub and spoke</text>
+ <rect x="550" y="45" width="115" height="55" rx="8" fill="#eaf3ff" stroke="#2876c7"/><text x="607" y="78" text-anchor="middle" font-size="13">VPC A</text>
+ <rect x="710" y="45" width="115" height="55" rx="8" fill="#eaf3ff" stroke="#2876c7"/><text x="767" y="78" text-anchor="middle" font-size="13">VPC B</text>
+ <rect x="550" y="190" width="115" height="55" rx="8" fill="#eaf3ff" stroke="#2876c7"/><text x="607" y="223" text-anchor="middle" font-size="13">VPC C</text>
+ <rect x="670" y="125" width="90" height="55" rx="8" fill="#fff3e5" stroke="#ed8b22" stroke-width="2"/><text x="715" y="157" text-anchor="middle" font-size="13" font-weight="bold">TGW</text>
+ <path d="M607 100L685 125M767 100L745 125M607 190L685 180" stroke="#ed8b22" stroke-width="2.5"/>
+ </svg><figcaption>Conceptual comparison. Peering can be a good fit for a small number of VPCs; TGW is useful when central routing and many attachments are needed.</figcaption>
+ </figure>
+ <table><thead><tr><th>Decision factor</th><th>Peering</th><th>Transit Gateway</th></tr></thead><tbody>
+ <tr><td>Topology</td><td>Direct VPC-to-VPC</td><td>Hub-and-spoke</td></tr><tr><td>Transitive routing</td><td>No</td><td>Can be designed through TGW route tables</td></tr><tr><td>Scale/operations</td><td>Many peerings become a mesh to manage</td><td>Centralized routing and segmentation</td></tr><tr><td>Cost</td><td>Generally simpler; data transfer charges may apply</td><td>Attachment and data processing charges may apply</td></tr><tr><td>Use when</td><td>Few VPCs, simple direct connectivity</td><td>Many VPCs, shared services, hybrid connectivity</td></tr>
+ </tbody></table>
+ <h3>Peering rules to remember</h3>
+ <ul><li>Both VPCs need non-overlapping CIDR ranges for normal private routing.</li><li>Accept the peering request, then add routes on both sides.</li><li>Update SG/NACL rules to allow the remote CIDR or relevant source.</li><li>Peering does not automatically provide DNS resolution across VPCs; configure DNS options as needed.</li><li>Peering is not a transit router and cannot be used to route through a third VPC.</li></ul>
+ <h3>Other hybrid connectivity options</h3>
+ <ul><li><b>Site-to-Site VPN:</b> encrypted IPsec connection between a VPC/TGW and an on-premises network over the internet. Faster to provision; internet path performance can vary.</li><li><b>Direct Connect:</b> dedicated private network connection to AWS. More predictable network path; setup and provider arrangements take longer and do not inherently encrypt traffic.</li><li><b>Client VPN:</b> managed remote-access VPN for users/devices to reach VPC or connected networks.</li></ul>
+</section>
+
+<section id="dns">
+ <div class="kicker">10 · Name resolution and host configuration</div><h2>VPC DNS and DHCP options</h2>
+ <p>DNS translates names into IP addresses. VPC DNS settings affect whether instances can use AWS-provided DNS resolution and whether public hostnames resolve to private addresses inside a VPC.</p>
+ <h3>Two VPC DNS attributes</h3>
+ <ul><li><code>enableDnsSupport</code>: enables DNS resolution through the Amazon-provided DNS server (the Route 53 Resolver) for the VPC.</li><li><code>enableDnsHostnames</code>: enables DNS hostnames for instances with public IPv4 addresses; also relevant to private DNS behavior for certain services and endpoints.</li></ul>
+ <p>The Amazon-provided DNS resolver is available at the VPC network base plus two (for example, VPC <code>10.20.0.0/16</code> → resolver at <code>10.20.0.2</code>) and at the link-local address <code>169.254.169.253</code>.</p>
+ <h3>Route 53 Resolver</h3>
+ <ul><li>Supports DNS resolution within VPCs and integration with on-premises DNS.</li><li>Inbound endpoints allow on-premises DNS resolvers to query DNS names in AWS.</li><li>Outbound endpoints and forwarding rules allow VPC workloads to resolve selected on-premises DNS zones.</li></ul>
+ <h3>DHCP options set</h3>
+ <p>DHCP options control network configuration supplied to instances, such as domain name, domain-name servers, NTP servers and NetBIOS options. A VPC uses one DHCP options set at a time. AWS-provided DNS is the default for many common configurations; custom DNS can be supplied when enterprise requirements need it.</p>
+ <div class="callout warn"><b>Common debugging clue:</b> an application may have working IP connectivity but fail by hostname. Check VPC DNS attributes, DHCP options, Resolver rules/endpoints, private hosted zone associations, endpoint private DNS and the instance's resolver configuration.</div>
+</section>
+
+<section id="observability">
+ <div class="kicker">11 · Visibility and troubleshooting</div><h2>VPC Flow Logs</h2>
+ <p>VPC Flow Logs capture metadata about IP traffic to and from network interfaces, subnets or VPCs. They are not packet captures: they do not record payload content.</p>
+ <table><thead><tr><th>Field</th><th>What it tells you</th></tr></thead><tbody>
+ <tr><td><code>srcaddr</code>, <code>dstaddr</code></td><td>Source and destination IP addresses</td></tr>
+ <tr><td><code>srcport</code>, <code>dstport</code></td><td>Source and destination ports</td></tr>
+ <tr><td><code>protocol</code></td><td>IP protocol number (e.g. TCP is 6, UDP is 17)</td></tr>
+ <tr><td><code>action</code></td><td><code>ACCEPT</code> or <code>REJECT</code> for the recorded traffic</td></tr>
+ <tr><td><code>interface-id</code></td><td>Network interface associated with the record</td></tr>
+ <tr><td><code>start</code>, <code>end</code></td><td>Interval timestamps for aggregated records</td></tr>
+ </tbody></table>
+ <p>Flow Logs can publish to CloudWatch Logs, Amazon S3 or Amazon Data Firehose. Delivery is not instantaneous and records are aggregated; do not treat them as a real-time packet sniffer.</p>
+ <h3>How to troubleshoot “app cannot connect to RDS”</h3>
+ <ol><li><b>Confirm destination:</b> correct RDS endpoint, resolved IP, port 5432, DB state and subnet placement.</li><li><b>Check source:</b> which ENI/IP is the client using? Is it in the expected VPC/subnet?</li><li><b>Check routing:</b> is there a route between source and destination CIDRs? Is the destination in the same VPC or connected network?</li><li><b>Check Security Groups:</b> DB SG inbound TCP 5432 from the application SG; client egress must allow the connection.</li><li><b>Check NACLs:</b> inbound destination port and outbound ephemeral return ports on both subnet boundaries.</li><li><b>Check DNS:</b> resolve the RDS hostname from the application environment.</li><li><b>Check Flow Logs:</b> look for ACCEPT/REJECT records around the relevant source, destination, protocol and port.</li><li><b>Check application layer:</b> credentials, TLS, database max connections, connection pool, DNS cache and database health.</li></ol>
+ <div class="callout good"><b>Useful distinction:</b> Flow Logs can show that traffic was accepted or rejected at the network layer. They cannot tell you whether the SQL password was wrong, whether PostgreSQL rejected a query, or what the HTTP response body contained.</div>
+ <h3>Other visibility tools</h3>
+ <ul><li><b>Reachability Analyzer:</b> statically analyzes whether a path between supported AWS network resources is possible and identifies blocking configuration.</li><li><b>Network Access Analyzer:</b> helps identify unintended network access paths against defined network-access requirements.</li><li><b>CloudWatch:</b> metrics and alarms for NAT Gateway, load balancers, VPN and other services.</li><li><b>CloudTrail:</b> records control-plane API activity such as route, SG, subnet and gateway changes.</li></ul>
+</section>
+
+<section id="ipv6">
+ <div class="kicker">12 · IPv6</div><h2>IPv4 and IPv6 in a VPC</h2>
+ <table><thead><tr><th>Topic</th><th>IPv4</th><th>IPv6</th></tr></thead><tbody>
+ <tr><td>Address size</td><td>32 bits</td><td>128 bits</td></tr><tr><td>Addressing</td><td>Often private addresses with NAT for outbound internet</td><td>Globally unique addresses are common; security is still required</td></tr><tr><td>Internet route</td><td><code>0.0.0.0/0 → IGW</code></td><td><code>::/0 → IGW</code> for internet-routable IPv6</td></tr><tr><td>Outbound-only gateway</td><td>NAT Gateway commonly used</td><td>Egress-only Internet Gateway can allow outbound-initiated IPv6 connectivity</td></tr><tr><td>Translation</td><td>NAT Gateway supports IPv4 NAT</td><td>Do not assume IPv4 NAT behavior applies to IPv6</td></tr>
+ </tbody></table>
+ <p>IPv6 addresses are not a reason to relax security. An IPv6-addressed workload may be globally reachable if routes and security controls permit it. Security Groups and NACLs must include IPv6 rules where needed.</p>
+ <div class="callout"><b>Dual-stack:</b> a VPC/subnet/resource can use both IPv4 and IPv6. Applications must listen on the intended address families, DNS must return appropriate records (A/AAAA), and security policies must cover both.</div>
+</section>
+
+<section id="architecture">
+ <div class="kicker">13 · Putting it together</div><h2>Reference architecture: highly available web application</h2>
+ <p>Scenario: a Python API serves requests, reads/writes PostgreSQL, stores files in S3 and retrieves secrets from Secrets Manager. Design for two AZs, private application compute and a private data tier.</p>
+ <figure class="diagram">
+ <svg viewBox="0 0 1000 620" role="img" aria-label="Two AZ AWS VPC reference architecture with Route 53, internet-facing ALB, private app tier, RDS, NAT gateways and VPC endpoints">
+ <defs>
+ <marker id="arr3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#2876c7"/></marker>
+ <style>.svgt{font:13px system-ui,Arial;fill:#20344d}.svgs{font:11px system-ui,Arial;fill:#506176}.svgb{font:bold 14px system-ui,Arial;fill:#173252}</style>
+ </defs>
+ <rect x="8" y="8" width="984" height="604" rx="15" fill="#f4f8fc" stroke="#2876c7" stroke-width="2.5"/>
+ <text x="28" y="35" class="svgb">AWS Region · VPC 10.20.0.0/16</text>
+ <rect x="32" y="50" width="936" height="48" rx="8" fill="#fff" stroke="#8ca4bf"/><text x="500" y="79" text-anchor="middle" class="svgb">Route 53 DNS → Internet-facing Application Load Balancer</text>
+ <rect x="30" y="115" width="455" height="360" rx="12" fill="#fff" stroke="#8ca4bf" stroke-dasharray="7 4"/><text x="48" y="140" class="svgb">Availability Zone A</text>
+ <rect x="515" y="115" width="455" height="360" rx="12" fill="#fff" stroke="#8ca4bf" stroke-dasharray="7 4"/><text x="533" y="140" class="svgb">Availability Zone B</text>
+ <rect x="48" y="155" width="420" height="75" rx="8" fill="#fff3e5" stroke="#ed8b22" stroke-width="2"/><text x="258" y="180" text-anchor="middle" class="svgb">Public subnet A · 10.20.1.0/24</text><text x="258" y="204" text-anchor="middle" class="svgt">ALB node + NAT Gateway A (EIP)</text>
+ <rect x="532" y="155" width="420" height="75" rx="8" fill="#fff3e5" stroke="#ed8b22" stroke-width="2"/><text x="742" y="180" text-anchor="middle" class="svgb">Public subnet B · 10.20.2.0/24</text><text x="742" y="204" text-anchor="middle" class="svgt">ALB node + NAT Gateway B (EIP)</text>
+ <rect x="48" y="245" width="420" height="95" rx="8" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/><text x="258" y="270" text-anchor="middle" class="svgb">Private app subnet A · 10.20.11.0/24</text><text x="258" y="297" text-anchor="middle" class="svgt">ECS/Fargate or EC2 · Python API</text><text x="258" y="318" text-anchor="middle" class="svgs">Route default IPv4 egress via NAT A</text>
+ <rect x="532" y="245" width="420" height="95" rx="8" fill="#eaf3ff" stroke="#2876c7" stroke-width="2"/><text x="742" y="270" text-anchor="middle" class="svgb">Private app subnet B · 10.20.12.0/24</text><text x="742" y="297" text-anchor="middle" class="svgt">ECS/Fargate or EC2 · Python API</text><text x="742" y="318" text-anchor="middle" class="svgs">Route default IPv4 egress via NAT B</text>
+ <rect x="48" y="355" width="420" height="90" rx="8" fill="#e8f7f0" stroke="#16845b" stroke-width="2"/><text x="258" y="380" text-anchor="middle" class="svgb">Private DB subnet A · 10.20.21.0/24</text><text x="258" y="407" text-anchor="middle" class="svgt">RDS PostgreSQL · Multi-AZ primary/standby</text>
+ <rect x="532" y="355" width="420" height="90" rx="8" fill="#e8f7f0" stroke="#16845b" stroke-width="2"/><text x="742" y="380" text-anchor="middle" class="svgb">Private DB subnet B · 10.20.22.0/24</text><text x="742" y="407" text-anchor="middle" class="svgt">RDS standby / AZ failover placement</text>
+ <path d="M500 98V155" stroke="#2876c7" stroke-width="2.5" marker-end="url(#arr3)"/>
+ <path d="M258 230V245M742 230V245" stroke="#2876c7" stroke-width="2.5" marker-end="url(#arr3)"/>
+ <path d="M258 340V355M742 340V355" stroke="#16845b" stroke-width="2.5" marker-end="url(#arr3)"/>
+ <rect x="48" y="490" width="904" height="92" rx="9" fill="#f2edfc" stroke="#7354b5" stroke-width="2"/><text x="500" y="515" text-anchor="middle" class="svgb">VPC endpoints · Gateway endpoint for S3 + Interface endpoint for Secrets Manager / SQS as needed</text><text x="500" y="541" text-anchor="middle" class="svgt">Private workloads reach supported AWS services using private endpoint paths</text><text x="500" y="561" text-anchor="middle" class="svgs">Flow Logs → S3 / CloudWatch · CloudTrail for configuration changes · CloudWatch alarms for service metrics</text>
+ </svg><figcaption>Logical reference layout. A production design should use service-specific subnet requirements, correct route tables, SG references, endpoint policies, and current AWS regional capabilities.</figcaption>
+ </figure>
+ <h3>Traffic flows to explain in an interview</h3>
+ <h4>1. Client → Python API</h4>
+ <ol><li>Client resolves the DNS name through Route 53.</li><li>Request reaches the public ALB across its enabled AZs.</li><li>ALB SG allows inbound TCP 443 from intended client ranges.</li><li>ALB forwards to healthy private app targets; app SG allows the target port from ALB SG.</li></ol>
+ <h4>2. Python API → PostgreSQL</h4>
+ <ol><li>App resolves the RDS endpoint using VPC DNS.</li><li>VPC local route forwards traffic within the VPC to the DB subnet.</li><li>DB SG allows TCP 5432 from the app SG.</li><li>RDS accepts the connection if database health, credentials, TLS and connection capacity are correct.</li></ol>
+ <h4>3. Python API → S3</h4>
+ <ol><li>Application calls the S3 API hostname.</li><li>DNS and the Gateway Endpoint route direct supported S3 traffic through the VPC endpoint path.</li><li>Endpoint policy, IAM role policy and bucket policy must allow the requested action.</li></ol>
+ <h4>4. Python API → Secrets Manager</h4>
+ <ol><li>Application calls Secrets Manager using the SDK.</li><li>Private DNS resolves the service hostname to interface endpoint ENI IPs when private DNS is enabled and correctly configured.</li><li>Endpoint SG permits TCP 443 from the app; IAM and endpoint policies permit the operation.</li></ol>
+ <h3>Route table summary for this design</h3>
+ <table><thead><tr><th>Subnet</th><th>Important routes</th></tr></thead><tbody>
+ <tr><td>Public A/B</td><td>VPC CIDR → local; <code>0.0.0.0/0 → IGW</code></td></tr>
+ <tr><td>Private app A</td><td>VPC CIDR → local; <code>0.0.0.0/0 → NAT A</code>; S3 prefix-list route via Gateway Endpoint</td></tr>
+ <tr><td>Private app B</td><td>VPC CIDR → local; <code>0.0.0.0/0 → NAT B</code>; S3 prefix-list route via Gateway Endpoint</td></tr>
+ <tr><td>Private DB A/B</td><td>VPC CIDR → local; no default internet route unless a specific requirement exists</td></tr>
+ </tbody></table>
+ <div class="callout good"><b>Architecture principle:</b> keep the database private; expose only the entry tier; allow app-to-DB traffic by Security Group reference; use endpoints for supported AWS APIs; deploy across AZs when availability justifies the cost.</div>
+</section>
+
+<section id="failure">
+ <div class="kicker">14 · Failure modes and resilience</div><h2>What breaks first, how to detect it, and how to degrade</h2>
+ <table><thead><tr><th>Failure</th><th>Signal / detection</th><th>Mitigation / graceful degradation</th></tr></thead><tbody>
+ <tr><td>Subnet IP exhaustion</td><td>InsufficientFreeAddressesInSubnet errors; ENI creation fails; free IP count drops</td><td>Plan larger CIDRs, reserve headroom, monitor free IPs, spread ENIs across AZs/subnets where supported</td></tr>
+ <tr><td>NAT Gateway/AZ failure or route issue</td><td>Outbound timeouts; NAT metrics; Flow Logs; route inspection</td><td>Per-AZ NAT, route each private subnet to local-AZ NAT, use endpoints for AWS services, retry with bounded backoff</td></tr>
+ <tr><td>Bad SG/NACL change</td><td>REJECT Flow Logs; connection timeout; Reachability Analyzer</td><td>Infrastructure-as-code review, staged changes, least-privilege baseline, rollback path</td></tr>
+ <tr><td>DNS failure</td><td>Hostname resolution errors while IP connectivity may work</td><td>Check Resolver, DHCP options, private hosted zone association, endpoint private DNS</td></tr>
+ <tr><td>Overlapping CIDRs</td><td>Cannot establish expected peering/VPN routes; ambiguous reachability</td><td>Plan address space early; use non-overlapping CIDRs; redesign/renumber or use supported translation patterns</td></tr>
+ <tr><td>Cross-AZ dependency</td><td>Unexpected cross-AZ data charges; workload depends on one AZ resource</td><td>Deploy per-AZ components; understand zonal vs regional service behavior</td></tr>
+ <tr><td>Connection pool exhaustion</td><td>DB connection errors even though network path is open</td><td>Pool connections, cap concurrency, use RDS Proxy where appropriate, shed load and queue non-urgent work</td></tr>
+ </tbody></table>
+ <h3>Availability design checklist</h3>
+ <ul><li>At least two AZs for critical entry and application tiers.</li><li>Per-AZ NAT Gateways when private IPv4 internet egress must survive an AZ impairment without cross-AZ dependency.</li><li>Database Multi-AZ deployment where required by RTO/RPO and application needs.</li><li>Health checks and automatic replacement/scaling of compute.</li><li>Monitoring for free subnet IPs, NAT errors/port allocation, endpoint health, route changes and connection failures.</li><li>Documented recovery objectives: RTO (how long to restore) and RPO (how much data loss is acceptable).</li></ul>
+ <div class="callout warn"><b>Trade-off:</b> more AZs and redundant gateways improve resilience but add hourly costs, data transfer and operational complexity. Design to a stated availability target, not “maximum redundancy” by default.</div>
+</section>
+
+<section id="aws-map">
+ <div class="kicker">15 · AWS service map</div><h2>Which AWS services fill each networking role?</h2>
+ <table><thead><tr><th>Need</th><th>AWS service / feature</th><th>Choose it because…</th><th>Watch out for…</th></tr></thead><tbody>
+ <tr><td>Isolated network</td><td>Amazon VPC</td><td>Own CIDR, subnets, routes and controls</td><td>CIDR overlap is hard to fix later</td></tr>
+ <tr><td>Internet ingress/egress</td><td>Internet Gateway</td><td>VPC internet connectivity</td><td>Does not by itself make a resource publicly reachable</td></tr>
+ <tr><td>Private IPv4 outbound</td><td>NAT Gateway</td><td>Managed scalable NAT</td><td>Hourly + data processing + possible cross-AZ cost</td></tr>
+ <tr><td>IPv6 outbound-only</td><td>Egress-only Internet Gateway</td><td>Outbound-initiated IPv6 internet access</td><td>IPv6 route and security rules still required</td></tr>
+ <tr><td>Private S3/DynamoDB access</td><td>Gateway VPC Endpoint</td><td>Route-table-based service path</td><td>Only supported gateway endpoint services</td></tr>
+ <tr><td>Private access to many AWS APIs</td><td>Interface VPC Endpoint / PrivateLink</td><td>Private ENI path to supported service</td><td>Hourly/data charges; SG/DNS/policy configuration</td></tr>
+ <tr><td>Workload network identity</td><td>ENI</td><td>Private IP, SG association, interface identity</td><td>Subnet IP and instance-type limits</td></tr>
+ <tr><td>Network filtering</td><td>Security Groups / NACLs</td><td>Stateful workload policy + stateless subnet ACL</td><td>Stateful/stateless return-path differences</td></tr>
+ <tr><td>VPC-to-VPC small topology</td><td>VPC Peering</td><td>Direct point-to-point connectivity</td><td>Non-transitive; CIDRs must not overlap</td></tr>
+ <tr><td>Many VPCs / hybrid hub</td><td>Transit Gateway</td><td>Central routing and segmentation</td><td>Attachment and data-processing costs</td></tr>
+ <tr><td>On-prem connectivity</td><td>Site-to-Site VPN / Direct Connect</td><td>Encrypted internet VPN / dedicated private link</td><td>Routing, redundancy, provider and encryption design</td></tr>
+ <tr><td>DNS integration</td><td>Route 53 Resolver</td><td>Forwarding between AWS and on-prem DNS</td><td>Endpoints, rules, associations and DNS paths need design</td></tr>
+ <tr><td>Traffic metadata</td><td>VPC Flow Logs</td><td>Network accept/reject metadata</td><td>Not payload capture or instant packet tracing</td></tr>
+ <tr><td>Path validation</td><td>Reachability Analyzer</td><td>Finds configuration blockers in supported paths</td><td>Analysis is configuration-based, not a live packet test</td></tr>
+ </tbody></table>
+ <p class="small">AWS feature availability, quotas, supported Regions, service integration and pricing change. Verify the current AWS documentation and regional price pages before implementation.</p>
+</section>
+
+<section id="interview">
+ <div class="kicker">16 · Interview readiness</div><h2>12 VPC interview questions with spoken answers</h2>
+ <h3>Basic questions</h3>
+ <details><summary>1. What is an Amazon VPC?</summary><p><b>Spoken answer:</b> “A VPC is a logically isolated network in an AWS Region. I define its IP range, divide it into subnets across Availability Zones, associate route tables, and control traffic using Security Groups and NACLs. Resources communicate through network interfaces and routes.”</p><p><b>Interviewer is really testing:</b> Whether you understand the network building blocks rather than memorizing a definition.</p></details>
+ <details><summary>2. What makes a subnet public or private?</summary><p><b>Spoken answer:</b> “The route table is the key. A subnet with a default route to an Internet Gateway is generally called public. A private subnet has no direct IGW route; it may use NAT for outbound IPv4 internet access. Public reachability also requires a public address and security rules.”</p><p><b>Interviewer is really testing:</b> Whether you know that a subnet name or public IP alone does not define the complete path.</p></details>
+ <details><summary>3. What is the purpose of the local route?</summary><p><b>Spoken answer:</b> “Every VPC route table has a local route for the VPC CIDR. It enables communication between subnets in that VPC, subject to Security Groups and NACLs. It is not an internet route.”</p><p><b>Interviewer is really testing:</b> Your understanding of default VPC routing and east-west traffic.</p></details>
+ <details><summary>4. Explain an Internet Gateway.</summary><p><b>Spoken answer:</b> “An IGW is attached to the VPC and enables internet communication for resources with suitable routes and addressing. Public subnet route tables point their default IPv4 route to the IGW. For IPv4, AWS maps public IPv4 addresses to private addresses for communication.”</p><p><b>Interviewer is really testing:</b> Attachment scope, routing and public address requirements.</p></details>
+ <details><summary>5. Security Group vs NACL?</summary><p><b>Spoken answer:</b> “A Security Group is attached to an ENI and is stateful, with allow rules. A NACL is associated with a subnet, is stateless, and supports allow and deny rules evaluated in rule-number order. I use SGs for workload-level access and NACLs for subnet-level guardrails.”</p><p><b>Interviewer is really testing:</b> Statefulness and where each control is applied.</p></details>
+ <details><summary>6. What is an ENI?</summary><p><b>Spoken answer:</b> “An ENI is a virtual network interface in a subnet. It carries network identity such as private IP addresses, MAC address and Security Group associations. EC2 uses ENIs to connect to the VPC, and several managed services use ENIs for private connectivity.”</p><p><b>Interviewer is really testing:</b> Whether you understand that IPs belong to interfaces, not abstract application processes.</p></details>
+ <h3>Tricky questions</h3>
+ <details><summary>7. An EC2 instance is in a public subnet but cannot be reached from the internet. Why?</summary><p><b>Spoken answer:</b> “I would verify the route table has a default route to the IGW, the instance has a public IPv4 or Elastic IP, its Security Group allows the port from the intended source, and the subnet NACL allows both request and response traffic. I would also check the OS firewall and whether the process is listening.”</p><p><b>Interviewer is really testing:</b> Your ability to trace the complete path rather than blaming one AWS setting.</p></details>
+ <details><summary>8. A private EC2 instance can reach S3 but cannot reach a public package repository. Why?</summary><p><b>Spoken answer:</b> “It may have an S3 Gateway Endpoint, which handles S3 traffic privately, but no general internet egress. For IPv4 public destinations it usually needs a route to a NAT Gateway, and the NAT public subnet needs a route to the IGW. I would also check SG egress, NACLs and DNS.”</p><p><b>Interviewer is really testing:</b> Difference between private AWS service access and general internet access.</p></details>
+ <details><summary>9. Why can two VPCs with peering still fail to communicate?</summary><p><b>Spoken answer:</b> “Peering alone is not enough. I need non-overlapping CIDRs, accepted peering, routes on both sides, and SG/NACL rules that allow the traffic. DNS behavior may also need configuration. Peering is non-transitive.”</p><p><b>Interviewer is really testing:</b> End-to-end routing and non-transitive behavior.</p></details>
+ <details><summary>10. Why is one NAT Gateway per AZ often recommended?</summary><p><b>Spoken answer:</b> “It keeps each AZ's private-subnet egress local to that AZ. If one AZ has an issue, another AZ does not depend on its NAT Gateway, and it can avoid cross-AZ data transfer. The trade-off is additional hourly and processing cost.”</p><p><b>Interviewer is really testing:</b> Whether you can explain availability and cost together.</p></details>
+ <details><summary>11. Does every Lambda invocation in a VPC consume an ENI/IP?</summary><p><b>Spoken answer:</b> “No. Lambda uses Hyperplane networking and managed ENIs; it does not allocate one ENI per invocation. I still plan subnet IP capacity and understand the selected subnet/AZ configuration, but I do not calculate one IP per concurrent execution.”</p><p><b>Interviewer is really testing:</b> Whether your knowledge is current and whether you understand managed networking.</p></details>
+ <details><summary>12. How would you troubleshoot an intermittent connection timeout to RDS?</summary><p><b>Spoken answer:</b> “I would identify the source ENI and destination endpoint, verify DNS and routes, inspect the app and DB Security Groups, check NACL return-path ephemeral ports, and use Flow Logs and Reachability Analyzer. Then I would distinguish a network timeout from database connection limits, TLS, authentication or connection-pool exhaustion.”</p><p><b>Interviewer is really testing:</b> A structured diagnostic method across network and application layers.</p></details>
+ <h3>How to speak honestly about scale</h3>
+ <div class="callout good">“I have configured and worked with AWS networking building blocks, but I have not personally operated a VPC at internet-scale traffic. I understand how I would design for multiple AZs, plan CIDR capacity, isolate tiers, and validate routes and security. I would use metrics, failure testing and cost modelling to verify the design before production.”</div>
+ <div class="callout good">“In my previous backend and ingestion work, I focused more on application and data flows. I am extending that experience into network-level reasoning: source and destination, route selection, security evaluation and return path.”</div>
+ <div class="callout good">“I would not claim a scale number I have not operated. I can explain the architecture, the bottlenecks I would expect, the trade-offs, and how I would test the assumptions.”</div>
+</section>
+
+<section id="self-test">
+ <div class="kicker">17 · Retrieval practice</div><h2>Self-test: answer before opening</h2>
+ <details><summary>1. What are the five IPv4 addresses AWS reserves in each subnet?</summary><p>The first four addresses and the final address. A /24 has 256 total and 251 usable IPv4 addresses.</p></details>
+ <details><summary>2. Why does a private subnet need NAT for general IPv4 internet egress?</summary><p>It has no direct IGW route. Its default route points to a NAT Gateway, which translates private source IPv4 addresses to a public Elastic IP for outbound connections. The NAT Gateway's subnet routes to the IGW.</p></details>
+ <details><summary>3. Which control is stateful: Security Group or NACL?</summary><p>Security Group is stateful. NACL is stateless and needs explicit rules for both directions.</p></details>
+ <details><summary>4. Why is VPC peering not a hub-and-spoke router?</summary><p>Peering is non-transitive. A VPC cannot use another VPC's peering connection as a transit path to a third VPC.</p></details>
+ <details><summary>5. What is the difference between Gateway and Interface endpoints?</summary><p>Gateway endpoints add route-table prefix-list routes for S3 and DynamoDB. Interface endpoints create ENIs in subnets and use PrivateLink for many supported AWS services.</p></details>
+</section>
+
+<section id="recap">
+ <div class="kicker">18 · Final mental checklist</div><h2>VPC recap in 5 bullets</h2>
+ <ol>
+  <li><b>Address:</b> choose a non-overlapping VPC CIDR, split it into AZ-specific subnets, and reserve IP headroom for ENIs and scaling.</li>
+  <li><b>Route:</b> the subnet's route table determines the next hop; the local route supports same-VPC routing; longest-prefix match selects the most specific route.</li>
+  <li><b>Secure:</b> Security Groups protect ENIs and are stateful; NACLs protect subnet boundaries and are stateless.</li>
+  <li><b>Connect:</b> IGW supports internet connectivity; NAT supports private-initiated IPv4 egress; endpoints provide private paths to supported AWS services; peering/TGW connect networks.</li>
+  <li><b>Operate:</b> design across AZs, monitor subnet IP capacity and network paths, use Flow Logs and Reachability Analyzer, and balance resilience against cost and complexity.</li>
+ </ol>
+ <hr>
+ <h3>One troubleshooting sequence to memorize</h3>
+ <p><b>DNS → source/destination IP → route table → NACL → Security Group → gateway/endpoint → return route → OS/application.</b></p>
+ <p class="small">Version and pricing note: AWS networking capabilities, quotas, regional service availability and prices evolve. This guide explains stable concepts; verify current AWS documentation before applying exact limits or cost estimates.</p>
+</section>
+</main>
+</div>
+<footer>
+ <p>Study reference created for AWS VPC learning. Diagrams are original inline SVG illustrations with AWS service names and AWS-style color cues; they are not official AWS Architecture Icons or console screenshots. The page has no external dependencies and can be opened offline. Use your AWS account's current console/documentation for live configuration details.</p>
+</footer>
+</body>
+</html>

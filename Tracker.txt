@@ -2,3 +2,6 @@ Dec 12th -
 Python - foundations and strings
 coding - palindrome and anagram
 
+Dec 13th -
+FastAPI - Get and post basics, next to start with sqlalchemy
+AWS - 

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="An ordered technical learning roadmap covering Python, backend engineering, AWS, system design, machine learning, generative AI and agentic AI.">
+<title>Technical Learning Master Roadmap</title>
+<style>
+:root {
+  --bg: #f5f7fb; --surface: #ffffff; --text: #172033; --muted: #667085;
+  --line: #e5e9f0; --primary: #315bba; --primary-soft: #edf2ff;
+  --green: #18794e; --green-soft: #e9f7ef; --orange: #a65316;
+  --orange-soft: #fff3e8; --shadow: 0 8px 28px rgba(25, 42, 70, .07);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+header { background: linear-gradient(120deg, #172f5c, #315bba); color: white; padding: 34px 22px 28px; }
+.header-inner, main { max-width: 1180px; margin: 0 auto; }
+.eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; font-weight: 700; opacity: .78; }
+h1 { margin: 7px 0 8px; font-size: clamp(26px, 4vw, 38px); line-height: 1.15; }
+header p { margin: 0; max-width: 760px; color: #e2eaff; }
+main { padding: 22px; }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; }
+.stat, .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+.stat { padding: 15px 17px; }
+.stat strong { display: block; font-size: 23px; line-height: 1.2; }
+.stat span { color: var(--muted); font-size: 12px; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 18px; align-items: start; }
+.sidebar { position: sticky; top: 14px; padding: 14px; }
+.sidebar h2 { font-size: 13px; margin: 2px 8px 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+.nav { display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 125px); overflow: auto; }
+.nav button { border: 0; background: transparent; text-align: left; border-radius: 8px; padding: 9px 10px; color: var(--text); cursor: pointer; font: inherit; font-size: 13px; }
+.nav button:hover { background: #f2f5fa; }
+.nav button.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.content { min-width: 0; }
+.panel { padding: 22px; }
+.toolbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 16px; }
+.search { flex: 1 1 230px; min-width: 0; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; font: inherit; background: white; color: var(--text); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button.action { border: 1px solid var(--line); background: white; color: var(--text); padding: 9px 11px; border-radius: 9px; cursor: pointer; font: inherit; font-size: 12px; }
+button.action:hover { border-color: #aab9d8; background: #f8faff; }
+.section-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+h2.topic-title { margin: 0; font-size: 25px; line-height: 1.25; }
+.subtitle { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
+.pill { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; background: var(--primary-soft); color: var(--primary); }
+.pill.critical { background: var(--green-soft); color: var(--green); }
+.pill.medium { background: var(--orange-soft); color: var(--orange); }
+.progress-wrap { margin: 18px 0; }
+.progress-meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+.progress-track { height: 8px; border-radius: 20px; background: #edf0f5; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: #279568; border-radius: inherit; transition: width .2s; }
+.topic-list { display: flex; flex-direction: column; gap: 7px; }
+.topic-item { display: grid; grid-template-columns: 34px 1fr auto; gap: 11px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; background: white; }
+.topic-item:hover { border-color: #c5d1e7; }
+.topic-item.done { background: #f7fcf9; }
+.topic-item.done .subtopic { color: #728078; text-decoration: line-through; }
+.num { color: #8a94a6; font-size: 12px; font-variant-numeric: tabular-nums; text-align: center; }
+.subtopic { font-size: 14px; }
+.check { width: 17px; height: 17px; accent-color: #21865b; cursor: pointer; }
+.master-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.master-table th { text-align: left; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 10px; border-bottom: 1px solid var(--line); }
+.master-table td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.master-table tr:last-child td { border-bottom: 0; }
+.topic-link { border: 0; padding: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.topic-link:hover { text-decoration: underline; }
+.note { margin-top: 18px; padding: 14px 16px; border-radius: 10px; background: #f6f8fc; color: #4d5b72; font-size: 13px; }
+.empty { padding: 28px; text-align: center; color: var(--muted); }
+footer { max-width: 1180px; margin: 0 auto; padding: 0 22px 28px; color: var(--muted); font-size: 12px; }
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { position: static; }
+  .nav { flex-direction: row; flex-wrap: nowrap; max-height: none; overflow-x: auto; padding-bottom: 4px; }
+  .nav button { white-space: nowrap; }
+}
+@media (max-width: 560px) {
+  header { padding: 26px 17px 22px; }
+  main { padding: 14px; }
+  .summary { gap: 8px; }
+  .stat { padding: 12px; }
+  .stat strong { font-size: 19px; }
+  .stat span { font-size: 10px; }
+  .panel { padding: 15px; }
+  .section-head { display: block; }
+  .section-head .pill { margin-top: 10px; }
+  .topic-item { grid-template-columns: 25px 1fr auto; gap: 8px; padding: 10px 8px; }
+  .subtopic { font-size: 13px; }
+  .master-table { min-width: 680px; }
+  .table-scroll { overflow-x: auto; }
+}
+@media print {
+  body { background: white; }
+  header { background: white; color: black; padding: 12px 0; }
+  header p { color: #333; }
+  main { padding: 0; }
+  .layout { display: block; }
+  .sidebar, .toolbar, .check, footer { display: none !important; }
+  .panel, .stat { box-shadow: none; border: 0; }
+  .topic-item { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="eyebrow">Personal development tracker</div>
+    <h1>Technical Learning Master Roadmap</h1>
+    <p>An ordered learning inventory covering software engineering, Python backend development, AWS, system design, Machine Learning, Deep Learning, Generative AI and Agentic AI.</p>
+  </div>
+</header>
+<main>
+  <section class="summary" aria-label="Roadmap summary">
+    <div class="stat"><strong id="topic-count">16</strong><span>Learning areas</span></div>
+    <div class="stat"><strong id="subtopic-count">—</strong><span>Subtopics to explore</span></div>
+    <div class="stat"><strong id="completed-count">0</strong><span>Topics marked complete</span></div>
+  </section>
+  <div class="layout">
+    <aside class="panel sidebar">
+      <h2>Learning areas</h2>
+      <nav class="nav" id="navigation" aria-label="Learning areas"></nav>
+    </aside>
+    <section class="content">
+      <div class="panel" id="content-panel" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<footer>Progress is saved in this browser on this device. Use the print option to print the currently selected topic or save it as PDF.</footer>
+<script>
+const ROADMAP = {"master": [{"sequence": 1, "topic": "Computer Science Fundamentals", "level": "Foundation", "priority": "High", "direction": "Builds the underlying mental models for software, networking and systems."}, {"sequence": 2, "topic": "Python", "level": "Foundation", "priority": "Critical", "direction": "Core language foundation; deepen before relying on frameworks."}, {"sequence": 3, "topic": "Python Coding", "level": "Foundation", "priority": "Critical", "direction": "Daily implementation practice; reinforces Python and problem solving."}, {"sequence": 4, "topic": "DSA", "level": "Foundation → Intermediate → Advanced", "priority": "High", "direction": "Learn patterns progressively; prioritize practical interview coverage."}, {"sequence": 5, "topic": "SQL & PostgreSQL", "level": "Foundation → Advanced", "priority": "Critical", "direction": "Essential for backend engineering and production data work."}, {"sequence": 6, "topic": "Backend Development", "level": "Foundation → Advanced", "priority": "Critical", "direction": "Build production APIs with FastAPI and backend fundamentals."}, {"sequence": 7, "topic": "NoSQL & Caching", "level": "Intermediate → Advanced", "priority": "High", "direction": "Add MongoDB, DynamoDB and Redis after relational database fundamentals."}, {"sequence": 8, "topic": "AWS", "level": "Foundation → Advanced", "priority": "Critical", "direction": "Core cloud platform; learn services in architecture and application context."}, {"sequence": 9, "topic": "DevOps & Infrastructure", "level": "Foundation → Advanced", "priority": "High", "direction": "Learn Git, Linux, CI/CD, Docker and Terraform before deeper Kubernetes."}, {"sequence": 10, "topic": "Software Engineering & Testing", "level": "Foundation → Advanced", "priority": "High", "direction": "Testing, maintainability, security and production-quality practices."}, {"sequence": 11, "topic": "System Design", "level": "Intermediate → Advanced", "priority": "Critical", "direction": "Start after API, database and cloud fundamentals; revisit continuously."}, {"sequence": 12, "topic": "Machine Learning", "level": "Foundation → Advanced", "priority": "High", "direction": "Start from statistics and data handling; no prior ML knowledge assumed."}, {"sequence": 13, "topic": "Deep Learning", "level": "Intermediate → Advanced", "priority": "High", "direction": "Learn after core ML and the required math foundations."}, {"sequence": 14, "topic": "Generative AI & LLMs", "level": "Foundation → Advanced", "priority": "Critical", "direction": "Progress from model basics to prompting, RAG, evaluation and production."}, {"sequence": 15, "topic": "Agentic AI", "level": "Intermediate → Advanced", "priority": "High", "direction": "Learn after LLM APIs, tool calling and RAG foundations."}, {"sequence": 16, "topic": "Data Engineering", "level": "Intermediate → Advanced", "priority": "Medium", "direction": "Useful for ingestion pipelines, event streaming and AI data platforms."}], "topics": {"Python": [{"order": 1, "name": "Python setup, interpreter and execution model"}, {"order": 2, "name": "Variables, names and object references"}, {"order": 3, "name": "Built-in data types"}, {"order": 4, "name": "Numbers, strings and bytes"}, {"order": 5, "name": "Lists, tuples, sets and dictionaries"}, {"order": 6, "name": "Mutability, identity, equality and hashability"}, {"order": 7, "name": "Indexing, slicing and comprehensions"}, {"order": 8, "name": "Control flow and pattern matching"}, {"order": 9, "name": "Functions, arguments and scope"}, {"order": 10, "name": "Lambda, map, filter and functools"}, {"order": 11, "name": "Modules, packages and imports"}, {"order": 12, "name": "Exceptions and custom exceptions"}, {"order": 13, "name": "File handling and context managers"}, {"order": 14, "name": "Iterators, iterables and generators"}, {"order": 15, "name": "Decorators"}, {"order": 16, "name": "Object-oriented programming: classes and objects"}, {"order": 17, "name": "Inheritance, composition and polymorphism"}, {"order": 18, "name": "Abstract base classes and protocols"}, {"order": 19, "name": "Properties, descriptors and dataclasses"}, {"order": 20, "name": "Type hints and static type checking"}, {"order": 21, "name": "Closures and lexical scoping"}, {"order": 22, "name": "Memory management and garbage collection"}, {"order": 23, "name": "Python data model and special methods"}, {"order": 24, "name": "Concurrency: threading and multiprocessing"}, {"order": 25, "name": "Async programming: asyncio, async and await"}, {"order": 26, "name": "Profiling and performance optimization"}, {"order": 27, "name": "Packaging, virtual environments and dependency management"}, {"order": 28, "name": "Python internals: GIL, bytecode and interpreter"}], "Python Coding": [{"order": 1, "name": "Input/output and basic problem solving"}, {"order": 2, "name": "Conditionals and loops"}, {"order": 3, "name": "String manipulation problems"}, {"order": 4, "name": "List and array problems"}, {"order": 5, "name": "Dictionary and set problems"}, {"order": 6, "name": "Nested collections"}, {"order": 7, "name": "Sorting and searching problems"}, {"order": 8, "name": "Functions and recursion problems"}, {"order": 9, "name": "File and data-processing problems"}, {"order": 10, "name": "Object-oriented coding exercises"}, {"order": 11, "name": "Iterator and generator exercises"}, {"order": 12, "name": "Exception-handling exercises"}, {"order": 13, "name": "Parsing JSON, CSV and text"}, {"order": 14, "name": "Regular-expression problems"}, {"order": 15, "name": "Date and time problems"}, {"order": 16, "name": "Debugging and edge-case analysis"}, {"order": 17, "name": "Writing clean, testable solutions"}, {"order": 18, "name": "Performance-aware coding"}], "DSA": [{"order": 1, "name": "Algorithm analysis and Big-O notation"}, {"order": 2, "name": "Arrays and dynamic arrays"}, {"order": 3, "name": "Strings"}, {"order": 4, "name": "Hash tables"}, {"order": 5, "name": "Linked lists"}, {"order": 6, "name": "Stacks"}, {"order": 7, "name": "Queues and deques"}, {"order": 8, "name": "Two pointers"}, {"order": 9, "name": "Sliding window"}, {"order": 10, "name": "Prefix sums and difference arrays"}, {"order": 11, "name": "Binary search"}, {"order": 12, "name": "Sorting algorithms"}, {"order": 13, "name": "Recursion"}, {"order": 14, "name": "Backtracking"}, {"order": 15, "name": "Trees and binary trees"}, {"order": 16, "name": "Binary search trees"}, {"order": 17, "name": "Heaps and priority queues"}, {"order": 18, "name": "Tries"}, {"order": 19, "name": "Graphs and graph representations"}, {"order": 20, "name": "BFS and DFS"}, {"order": 21, "name": "Topological sorting"}, {"order": 22, "name": "Union-Find / Disjoint Set Union"}, {"order": 23, "name": "Greedy algorithms"}, {"order": 24, "name": "Dynamic programming fundamentals"}, {"order": 25, "name": "Knapsack and subsequence patterns"}, {"order": 26, "name": "Shortest-path algorithms"}, {"order": 27, "name": "Minimum spanning trees"}, {"order": 28, "name": "Bit manipulation"}, {"order": 29, "name": "Intervals and sweep-line patterns"}, {"order": 30, "name": "Monotonic stack and queue"}, {"order": 31, "name": "Advanced graph and DP patterns"}], "Backend Development": [{"order": 1, "name": "HTTP fundamentals and request lifecycle"}, {"order": 2, "name": "REST API principles and resource design"}, {"order": 3, "name": "JSON, serialization and validation"}, {"order": 4, "name": "FastAPI fundamentals"}, {"order": 5, "name": "Routing, path and query parameters"}, {"order": 6, "name": "Request and response models with Pydantic"}, {"order": 7, "name": "Dependency injection"}, {"order": 8, "name": "Middleware and exception handling"}, {"order": 9, "name": "Authentication and authorization"}, {"order": 10, "name": "JWT and OAuth 2.0 / OpenID Connect"}, {"order": 11, "name": "Password hashing and secrets handling"}, {"order": 12, "name": "Pagination, filtering and sorting"}, {"order": 13, "name": "File uploads and downloads"}, {"order": 14, "name": "Background tasks and job processing"}, {"order": 15, "name": "Async endpoints and concurrency"}, {"order": 16, "name": "WebSockets and server-sent events"}, {"order": 17, "name": "API versioning and backward compatibility"}, {"order": 18, "name": "Rate limiting and throttling"}, {"order": 19, "name": "API security and input validation"}, {"order": 20, "name": "OpenAPI documentation"}, {"order": 21, "name": "Testing APIs and contract testing"}, {"order": 22, "name": "Application configuration and environment management"}, {"order": 23, "name": "Database integration and connection pooling"}, {"order": 24, "name": "Logging, metrics and tracing"}, {"order": 25, "name": "Backend performance and profiling"}, {"order": 26, "name": "Microservices communication patterns"}], "SQL & PostgreSQL": [{"order": 1, "name": "Relational database fundamentals"}, {"order": 2, "name": "Tables, rows, columns and data types"}, {"order": 3, "name": "Primary keys, foreign keys and constraints"}, {"order": 4, "name": "Basic SELECT, WHERE and ORDER BY"}, {"order": 5, "name": "INSERT, UPDATE and DELETE"}, {"order": 6, "name": "Joins: inner, outer, cross and self"}, {"order": 7, "name": "Aggregate functions and GROUP BY"}, {"order": 8, "name": "HAVING and conditional expressions"}, {"order": 9, "name": "Subqueries and correlated subqueries"}, {"order": 10, "name": "Common table expressions (CTEs)"}, {"order": 11, "name": "Window functions"}, {"order": 12, "name": "Set operations: UNION, INTERSECT and EXCEPT"}, {"order": 13, "name": "NULL semantics and three-valued logic"}, {"order": 14, "name": "Indexes and index types"}, {"order": 15, "name": "EXPLAIN and EXPLAIN ANALYZE"}, {"order": 16, "name": "Query planning and optimization"}, {"order": 17, "name": "Transactions and ACID properties"}, {"order": 18, "name": "Isolation levels and concurrency control"}, {"order": 19, "name": "Locks and deadlocks"}, {"order": 20, "name": "Views and materialized views"}, {"order": 21, "name": "Functions, procedures and triggers"}, {"order": 22, "name": "JSON and JSONB"}, {"order": 23, "name": "Partitioning"}, {"order": 24, "name": "Replication and high availability"}, {"order": 25, "name": "Backup, restore and point-in-time recovery"}, {"order": 26, "name": "Connection pooling"}, {"order": 27, "name": "Schema design and normalization"}, {"order": 28, "name": "PostgreSQL internals: MVCC and vacuum"}], "NoSQL & Caching": [{"order": 1, "name": "Relational vs NoSQL data models"}, {"order": 2, "name": "Key-value, document, wide-column and graph databases"}, {"order": 3, "name": "NoSQL use cases and trade-offs"}, {"order": 4, "name": "MongoDB documents and collections"}, {"order": 5, "name": "MongoDB CRUD operations"}, {"order": 6, "name": "MongoDB schema design and embedding vs referencing"}, {"order": 7, "name": "MongoDB indexes and query plans"}, {"order": 8, "name": "MongoDB aggregation pipeline"}, {"order": 9, "name": "MongoDB transactions and replication"}, {"order": 10, "name": "MongoDB sharding"}, {"order": 11, "name": "DynamoDB tables, items and attributes"}, {"order": 12, "name": "DynamoDB partition and sort keys"}, {"order": 13, "name": "Secondary indexes: GSI and LSI"}, {"order": 14, "name": "DynamoDB query and scan patterns"}, {"order": 15, "name": "DynamoDB capacity modes and consistency"}, {"order": 16, "name": "DynamoDB transactions and streams"}, {"order": 17, "name": "Redis data structures"}, {"order": 18, "name": "Redis caching patterns"}, {"order": 19, "name": "Cache invalidation and TTL"}, {"order": 20, "name": "Cache-aside, write-through and write-behind"}, {"order": 21, "name": "Cache consistency and stampede prevention"}], "AWS": [{"order": 1, "name": "Cloud computing fundamentals and shared responsibility"}, {"order": 2, "name": "AWS global infrastructure: Regions and Availability Zones"}, {"order": 3, "name": "IAM users, roles, policies and permission boundaries"}, {"order": 4, "name": "AWS CLI, SDKs and profiles"}, {"order": 5, "name": "VPC, subnets, route tables and gateways"}, {"order": 6, "name": "Security groups and network ACLs"}, {"order": 7, "name": "EC2, AMIs and Auto Scaling"}, {"order": 8, "name": "Elastic Load Balancing"}, {"order": 9, "name": "S3 buckets, objects, policies and lifecycle"}, {"order": 10, "name": "Encryption with KMS"}, {"order": 11, "name": "Secrets Manager and Systems Manager Parameter Store"}, {"order": 12, "name": "Lambda fundamentals and execution model"}, {"order": 13, "name": "API Gateway and Lambda integration"}, {"order": 14, "name": "EventBridge and event-driven patterns"}, {"order": 15, "name": "SQS queues, visibility timeout and DLQs"}, {"order": 16, "name": "SNS topics and fan-out"}, {"order": 17, "name": "Step Functions and workflow orchestration"}, {"order": 18, "name": "RDS and Aurora"}, {"order": 19, "name": "DynamoDB"}, {"order": 20, "name": "CloudWatch metrics, logs, alarms and dashboards"}, {"order": 21, "name": "CloudTrail and AWS Config"}, {"order": 22, "name": "Cognito authentication and user pools"}, {"order": 23, "name": "ECS and container deployment fundamentals"}, {"order": 24, "name": "EKS and Kubernetes on AWS"}, {"order": 25, "name": "CloudFront and Route 53"}, {"order": 26, "name": "VPC endpoints, PrivateLink and hybrid connectivity"}, {"order": 27, "name": "High availability, disaster recovery and backup"}, {"order": 28, "name": "AWS Well-Architected Framework"}, {"order": 29, "name": "Cost optimization and tagging"}, {"order": 30, "name": "Bedrock fundamentals and model access"}, {"order": 31, "name": "SageMaker fundamentals"}], "DevOps & Infrastructure": [{"order": 1, "name": "Linux command line and filesystem"}, {"order": 2, "name": "Processes, signals, permissions and services"}, {"order": 3, "name": "Bash scripting"}, {"order": 4, "name": "Git fundamentals and branching"}, {"order": 5, "name": "Git workflows, pull requests and conflict resolution"}, {"order": 6, "name": "Build and dependency management"}, {"order": 7, "name": "Unit and integration test automation"}, {"order": 8, "name": "CI/CD concepts and pipeline design"}, {"order": 9, "name": "GitHub Actions"}, {"order": 10, "name": "Jenkins pipelines"}, {"order": 11, "name": "Docker images, containers and registries"}, {"order": 12, "name": "Dockerfiles and multi-stage builds"}, {"order": 13, "name": "Container networking and volumes"}, {"order": 14, "name": "Kubernetes architecture and core objects"}, {"order": 15, "name": "Pods, Deployments, Services and ConfigMaps"}, {"order": 16, "name": "Secrets, Ingress and autoscaling"}, {"order": 17, "name": "Helm and package management"}, {"order": 18, "name": "Infrastructure as Code principles"}, {"order": 19, "name": "Terraform providers, resources and state"}, {"order": 20, "name": "Terraform modules, workspaces and remote state"}, {"order": 21, "name": "Terraform testing and security"}, {"order": 22, "name": "Deployment strategies: rolling, blue-green and canary"}, {"order": 23, "name": "Monitoring, alerting and incident response"}, {"order": 24, "name": "Prometheus and Grafana fundamentals"}, {"order": 25, "name": "Centralized logging and distributed tracing"}], "System Design": [{"order": 1, "name": "How to approach a system design problem"}, {"order": 2, "name": "Functional and non-functional requirements"}, {"order": 3, "name": "Capacity estimation and back-of-the-envelope calculations"}, {"order": 4, "name": "Latency, throughput and performance metrics"}, {"order": 5, "name": "API design and contracts"}, {"order": 6, "name": "Data modeling and storage selection"}, {"order": 7, "name": "SQL vs NoSQL trade-offs"}, {"order": 8, "name": "Indexing, partitioning and sharding"}, {"order": 9, "name": "Caching strategies"}, {"order": 10, "name": "Load balancing and reverse proxies"}, {"order": 11, "name": "Horizontal and vertical scaling"}, {"order": 12, "name": "Replication and consistency models"}, {"order": 13, "name": "CAP theorem and PACELC"}, {"order": 14, "name": "Queues, streams and asynchronous processing"}, {"order": 15, "name": "Event-driven architecture"}, {"order": 16, "name": "Service discovery and API gateways"}, {"order": 17, "name": "Monoliths vs microservices"}, {"order": 18, "name": "Distributed transactions and sagas"}, {"order": 19, "name": "Idempotency and retry strategies"}, {"order": 20, "name": "Rate limiting and throttling"}, {"order": 21, "name": "Fault tolerance, circuit breakers and bulkheads"}, {"order": 22, "name": "High availability and disaster recovery"}, {"order": 23, "name": "Observability: logs, metrics and traces"}, {"order": 24, "name": "Security, authentication and authorization"}, {"order": 25, "name": "Designing common systems: URL shortener"}, {"order": 26, "name": "Designing common systems: notification service"}, {"order": 27, "name": "Designing common systems: file storage"}, {"order": 28, "name": "Designing common systems: job scheduler"}, {"order": 29, "name": "Designing common systems: event ingestion platform"}, {"order": 30, "name": "Designing common systems: AI / RAG application"}], "Machine Learning": [{"order": 1, "name": "AI, machine learning and deep learning overview"}, {"order": 2, "name": "Types of machine learning: supervised, unsupervised and reinforcement"}, {"order": 3, "name": "ML workflow and problem framing"}, {"order": 4, "name": "Python for data science"}, {"order": 5, "name": "NumPy fundamentals"}, {"order": 6, "name": "Pandas fundamentals"}, {"order": 7, "name": "Data cleaning and preprocessing"}, {"order": 8, "name": "Exploratory data analysis (EDA)"}, {"order": 9, "name": "Data visualization"}, {"order": 10, "name": "Descriptive statistics"}, {"order": 11, "name": "Probability fundamentals"}, {"order": 12, "name": "Distributions and sampling"}, {"order": 13, "name": "Mean, variance, covariance and correlation"}, {"order": 14, "name": "Linear algebra for ML: vectors and matrices"}, {"order": 15, "name": "Calculus for ML: derivatives and gradients"}, {"order": 16, "name": "Train, validation and test datasets"}, {"order": 17, "name": "Data leakage and preprocessing pipelines"}, {"order": 18, "name": "Feature engineering and feature selection"}, {"order": 19, "name": "Baseline models and evaluation metrics"}, {"order": 20, "name": "Linear regression"}, {"order": 21, "name": "Polynomial and regularized regression: Ridge and Lasso"}, {"order": 22, "name": "Logistic regression"}, {"order": 23, "name": "K-nearest neighbors"}, {"order": 24, "name": "Naive Bayes"}, {"order": 25, "name": "Decision trees"}, {"order": 26, "name": "Random forests"}, {"order": 27, "name": "Gradient boosting: XGBoost, LightGBM and CatBoost"}, {"order": 28, "name": "Support vector machines"}, {"order": 29, "name": "Clustering: K-means and hierarchical clustering"}, {"order": 30, "name": "Dimensionality reduction: PCA"}, {"order": 31, "name": "Anomaly detection"}, {"order": 32, "name": "Class imbalance and resampling"}, {"order": 33, "name": "Cross-validation and hyperparameter tuning"}, {"order": 34, "name": "Bias-variance trade-off and overfitting"}, {"order": 35, "name": "Model interpretability and feature importance"}, {"order": 36, "name": "Scikit-learn pipelines"}, {"order": 37, "name": "Model serialization and inference"}, {"order": 38, "name": "Introduction to time-series forecasting"}, {"order": 39, "name": "Introduction to recommendation systems"}, {"order": 40, "name": "Introduction to NLP"}, {"order": 41, "name": "Model monitoring and data drift"}, {"order": 42, "name": "ML experiment tracking and reproducibility"}], "Deep Learning": [{"order": 1, "name": "Neurons, layers and neural network foundations"}, {"order": 2, "name": "Perceptrons and multilayer perceptrons"}, {"order": 3, "name": "Activation functions"}, {"order": 4, "name": "Forward propagation"}, {"order": 5, "name": "Loss functions"}, {"order": 6, "name": "Backpropagation and computational graphs"}, {"order": 7, "name": "Gradient descent and optimization"}, {"order": 8, "name": "Learning rate and batch size"}, {"order": 9, "name": "Optimizers: SGD, Momentum, RMSProp and Adam"}, {"order": 10, "name": "Weight initialization and normalization"}, {"order": 11, "name": "Regularization, dropout and early stopping"}, {"order": 12, "name": "PyTorch tensors and autograd"}, {"order": 13, "name": "Building training loops in PyTorch"}, {"order": 14, "name": "Datasets, DataLoaders and transforms"}, {"order": 15, "name": "GPU training and CUDA basics"}, {"order": 16, "name": "Convolutional neural networks"}, {"order": 17, "name": "Recurrent neural networks"}, {"order": 18, "name": "LSTM and GRU"}, {"order": 19, "name": "Attention mechanism"}, {"order": 20, "name": "Transformer architecture"}, {"order": 21, "name": "Embeddings and positional encoding"}, {"order": 22, "name": "Transfer learning and fine-tuning"}, {"order": 23, "name": "Pretraining and self-supervised learning"}, {"order": 24, "name": "Model evaluation and error analysis"}, {"order": 25, "name": "Distributed and mixed-precision training"}, {"order": 26, "name": "Model deployment and inference optimization"}], "Generative AI & LLMs": [{"order": 1, "name": "AI vs ML vs deep learning vs generative AI"}, {"order": 2, "name": "Generative AI use cases and limitations"}, {"order": 3, "name": "How language models work at a high level"}, {"order": 4, "name": "Tokens and tokenization"}, {"order": 5, "name": "Text embeddings and vector representations"}, {"order": 6, "name": "Neural language modeling basics"}, {"order": 7, "name": "Transformer architecture overview"}, {"order": 8, "name": "Attention and self-attention"}, {"order": 9, "name": "Pretraining, instruction tuning and alignment"}, {"order": 10, "name": "Decoder-only LLMs"}, {"order": 11, "name": "Context windows and context length"}, {"order": 12, "name": "Temperature, top-k and top-p sampling"}, {"order": 13, "name": "Prompt engineering fundamentals"}, {"order": 14, "name": "System, user and assistant messages"}, {"order": 15, "name": "Zero-shot, one-shot and few-shot prompting"}, {"order": 16, "name": "Structured outputs and JSON mode"}, {"order": 17, "name": "Function calling and tool calling"}, {"order": 18, "name": "LLM APIs and model providers"}, {"order": 19, "name": "Model selection and trade-offs"}, {"order": 20, "name": "Open-source vs hosted models"}, {"order": 21, "name": "Hallucinations and grounding"}, {"order": 22, "name": "RAG fundamentals and architecture"}, {"order": 23, "name": "Document ingestion and parsing"}, {"order": 24, "name": "Chunking strategies"}, {"order": 25, "name": "Embedding models and vector search"}, {"order": 26, "name": "Vector databases and indexes"}, {"order": 27, "name": "Metadata filtering and hybrid search"}, {"order": 28, "name": "Reranking and retrieval evaluation"}, {"order": 29, "name": "RAG generation and citations"}, {"order": 30, "name": "Advanced RAG: query rewriting and multi-query retrieval"}, {"order": 31, "name": "Advanced RAG: parent-child and hierarchical retrieval"}, {"order": 32, "name": "Advanced RAG: graph-based retrieval"}, {"order": 33, "name": "Fine-tuning vs RAG vs prompt engineering"}, {"order": 34, "name": "PEFT and LoRA concepts"}, {"order": 35, "name": "LLM evaluation: quality, relevance and faithfulness"}, {"order": 36, "name": "Guardrails, prompt injection and data privacy"}, {"order": 37, "name": "LLM observability, latency and cost optimization"}, {"order": 38, "name": "Multimodal models: image, audio and video"}, {"order": 39, "name": "Small language models and quantization"}], "Agentic AI": [{"order": 1, "name": "Agent vs chatbot vs workflow"}, {"order": 2, "name": "Agentic AI concepts and use cases"}, {"order": 3, "name": "Agent loop: observe, reason, act and reflect"}, {"order": 4, "name": "Tool calling and tool schemas"}, {"order": 5, "name": "Planning and task decomposition"}, {"order": 6, "name": "State and memory in agents"}, {"order": 7, "name": "Short-term and long-term memory"}, {"order": 8, "name": "Single-agent architectures"}, {"order": 9, "name": "Workflow-based vs autonomous agents"}, {"order": 10, "name": "Multi-agent systems and coordination"}, {"order": 11, "name": "LangChain fundamentals"}, {"order": 12, "name": "LangGraph fundamentals"}, {"order": 13, "name": "StateGraph, nodes and edges"}, {"order": 14, "name": "Conditional routing and parallel execution"}, {"order": 15, "name": "Reducers and shared state"}, {"order": 16, "name": "ToolNode and tool-calling loops"}, {"order": 17, "name": "Checkpointing and persistent state"}, {"order": 18, "name": "Subgraphs and modular agent design"}, {"order": 19, "name": "Human-in-the-loop approval"}, {"order": 20, "name": "Retries, timeouts and error recovery"}, {"order": 21, "name": "Agent evaluation and tracing"}, {"order": 22, "name": "Agent security and tool permissions"}, {"order": 23, "name": "Model Context Protocol (MCP)"}, {"order": 24, "name": "MCP servers, tools and resources"}, {"order": 25, "name": "Agent deployment and production architecture"}, {"order": 26, "name": "Agent reliability, cost and latency controls"}], "Software Engineering & Testing": [{"order": 1, "name": "Clean code and readability"}, {"order": 2, "name": "SOLID principles"}, {"order": 3, "name": "Common design patterns"}, {"order": 4, "name": "Separation of concerns and modularity"}, {"order": 5, "name": "Dependency injection"}, {"order": 6, "name": "Code review practices"}, {"order": 7, "name": "Unit testing fundamentals"}, {"order": 8, "name": "Pytest fixtures and parametrization"}, {"order": 9, "name": "Mocking and patching"}, {"order": 10, "name": "Integration testing"}, {"order": 11, "name": "API and contract testing"}, {"order": 12, "name": "End-to-end testing"}, {"order": 13, "name": "Test coverage and test strategy"}, {"order": 14, "name": "Debugging techniques"}, {"order": 15, "name": "Static analysis and linting"}, {"order": 16, "name": "Type checking"}, {"order": 17, "name": "Exception design and error handling"}, {"order": 18, "name": "Application logging"}, {"order": 19, "name": "Configuration and secret management"}, {"order": 20, "name": "Performance profiling"}, {"order": 21, "name": "Secure coding practices"}, {"order": 22, "name": "Documentation and technical writing"}], "Computer Science Fundamentals": [{"order": 1, "name": "How computers represent data: bits and bytes"}, {"order": 2, "name": "Binary, hexadecimal and number systems"}, {"order": 3, "name": "Character encoding: ASCII, Unicode and UTF-8"}, {"order": 4, "name": "CPU, memory and storage fundamentals"}, {"order": 5, "name": "Processes and threads"}, {"order": 6, "name": "Operating system fundamentals"}, {"order": 7, "name": "Virtual memory and memory management"}, {"order": 8, "name": "Filesystems and I/O"}, {"order": 9, "name": "Networking fundamentals"}, {"order": 10, "name": "TCP/IP and UDP"}, {"order": 11, "name": "DNS, DHCP and routing"}, {"order": 12, "name": "HTTP, HTTPS and TLS"}, {"order": 13, "name": "Sockets and ports"}, {"order": 14, "name": "Client-server architecture"}, {"order": 15, "name": "Concurrency and parallelism"}, {"order": 16, "name": "Deadlocks and race conditions"}, {"order": 17, "name": "Compiler and interpreter concepts"}, {"order": 18, "name": "Database fundamentals"}], "Data Engineering": [{"order": 1, "name": "Data engineering fundamentals"}, {"order": 2, "name": "Batch vs streaming processing"}, {"order": 3, "name": "ETL and ELT pipelines"}, {"order": 4, "name": "Data formats: CSV, JSON, Parquet and Avro"}, {"order": 5, "name": "Data lakes and data warehouses"}, {"order": 6, "name": "Data lakehouse concepts"}, {"order": 7, "name": "Apache Airflow orchestration"}, {"order": 8, "name": "Apache Kafka fundamentals"}, {"order": 9, "name": "Kafka topics, partitions and consumer groups"}, {"order": 10, "name": "Stream processing concepts"}, {"order": 11, "name": "Apache Spark fundamentals"}, {"order": 12, "name": "Data quality and validation"}, {"order": 13, "name": "Schema evolution and data contracts"}, {"order": 14, "name": "CDC and incremental ingestion"}, {"order": 15, "name": "Data partitioning and file layout"}, {"order": 16, "name": "Warehouse modeling: facts and dimensions"}, {"order": 17, "name": "Snowflake fundamentals"}, {"order": 18, "name": "Pipeline monitoring and reliability"}, {"order": 19, "name": "Data governance and lineage"}]}};
+const storageKey = "technical-learning-roadmap-progress-v1";
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) { progress = {}; }
+
+const nav = document.getElementById("navigation");
+const panel = document.getElementById("content-panel");
+const allSubtopics = Object.values(ROADMAP.topics).flat();
+document.getElementById("topic-count").textContent = Object.keys(ROADMAP.topics).length;
+document.getElementById("subtopic-count").textContent = allSubtopics.length;
+
+function keyFor(topic, order) { return topic + "::" + order; }
+function isDone(topic, order) { return !!progress[keyFor(topic, order)]; }
+function saveProgress() {
+  localStorage.setItem(storageKey, JSON.stringify(progress));
+  updateStats();
+}
+function updateStats() {
+  const count = Object.keys(progress).filter(k => progress[k]).length;
+  document.getElementById("completed-count").textContent = count;
+}
+function topicInfo(topic) {
+  return ROADMAP.master.find(item => item.topic === topic) || {};
+}
+function renderNav(active) {
+  nav.innerHTML = "";
+  const masterButton = document.createElement("button");
+  masterButton.textContent = "Master overview";
+  masterButton.className = active === "__master__" ? "active" : "";
+  masterButton.onclick = () => renderMaster();
+  nav.appendChild(masterButton);
+  ROADMAP.master.forEach(item => {
+    const button = document.createElement("button");
+    button.textContent = item.sequence + ". " + item.topic;
+    button.className = active === item.topic ? "active" : "";
+    button.onclick = () => renderTopic(item.topic);
+    nav.appendChild(button);
+  });
+}
+function renderMaster() {
+  renderNav("__master__");
+  const rows = ROADMAP.master.map(item => `
+    <tr>
+      <td>${item.sequence}</td>
+      <td><button class="topic-link" data-topic="${escapeAttr(item.topic)}">${escapeHTML(item.topic)}</button></td>
+      <td>${escapeHTML(item.level || "")}</td>
+      <td><span class="pill ${item.priority === "Critical" ? "critical" : item.priority === "Medium" ? "medium" : ""}">${escapeHTML(item.priority || "")}</span></td>
+      <td>${escapeHTML(item.direction || "")}</td>
+    </tr>`).join("");
+  panel.innerHTML = `
+    <div class="section-head">
+      <div><h2 class="topic-title">Master overview</h2><p class="subtitle">Follow this sequence as a default path. You can open any learning area from the left navigation.</p></div>
+      <span class="pill">${ROADMAP.master.length} learning areas</span>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="master-search" type="search" placeholder="Search learning areas…" aria-label="Search learning areas">
+      <div class="actions"><button class="action" id="print-btn">Print / Save PDF</button><button class="action" id="reset-btn">Reset progress</button></div>
+    </div>
+    <div class="table-scroll"><table class="master-table">
+      <thead><tr><th>Order</th><th>Main topic</th><th>Learning level</th><th>Priority</th><th>Learning direction</th></tr></thead>
+      <tbody id="master-body">${rows}</tbody>
+    </table></div>
+    <div class="note"><strong>How to use this roadmap</strong><br>
+      1. Start with foundations, then move through backend, cloud and system design.<br>
+      2. For ML, begin with Python for data, statistics, probability and linear algebra before learning algorithms.<br>
+      3. Learn Deep Learning after ML foundations; then progress to Generative AI and Agentic AI.<br>
+      4. For each subtopic, understand the concept, implement it, solve exercises and build a small practical example.<br>
+      5. The sequence is a guide, not a rule that every topic must be mastered before starting the next.
+    </div>`;
+  panel.querySelectorAll("[data-topic]").forEach(button => button.addEventListener("click", () => renderTopic(button.dataset.topic)));
+  document.getElementById("print-btn").onclick = () => window.print();
+  document.getElementById("reset-btn").onclick = () => {
+    if (confirm("Clear all completion marks for this roadmap?")) { progress = {}; saveProgress(); renderMaster(); }
+  };
+  document.getElementById("master-search").addEventListener("input", event => {
+    const q = event.target.value.toLowerCase();
+    panel.querySelectorAll("#master-body tr").forEach(row => row.hidden = !row.textContent.toLowerCase().includes(q));
+  });
+}
+function renderTopic(topic, query = "") {
+  renderNav(topic);
+  const items = ROADMAP.topics[topic] || [];
+  const info = topicInfo(topic);
+  const done = items.filter(item => isDone(topic, item.order)).length;
+  const percent = items.length ? Math.round(done / items.length * 100) : 0;
+  const filtered = items.filter(item => item.name.toLowerCase().includes(query.toLowerCase()));
+  panel.innerHTML = `
+    <div class="section-head">
+      <div><h2 class="topic-title">${escapeHTML(topic)}</h2><p class="subtitle">${escapeHTML(info.level || "Ordered learning path")} · ${items.length} subtopics</p></div>
+      <span class="pill ${info.priority === "Critical" ? "critical" : info.priority === "Medium" ? "medium" : ""}">${escapeHTML(info.priority || "Learning area")}</span>
+    </div>
+    <div class="toolbar">
+      <input class="search" id="topic-search" type="search" placeholder="Search subtopics…" aria-label="Search subtopics" value="${escapeAttr(query)}">
+      <div class="actions"><button class="action" id="print-topic">Print / Save PDF</button><button class="action" id="clear-topic">Clear this topic</button></div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span>Completion</span><strong id="progress-label">${done} / ${items.length} · ${percent}%</strong></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:${percent}%"></div></div>
+    </div>
+    <div class="topic-list" id="topic-list">
+      ${filtered.length ? filtered.map(item => `
+        <label class="topic-item ${isDone(topic, item.order) ? "done" : ""}">
+          <span class="num">${String(item.order).padStart(2, "0")}</span>
+          <span class="subtopic">${escapeHTML(item.name)}</span>
+          <input class="check" type="checkbox" aria-label="Mark ${escapeAttr(item.name)} complete" data-order="${item.order}" ${isDone(topic, item.order) ? "checked" : ""}>
+        </label>`).join("") : '<div class="empty">No matching subtopics.</div>'}
+    </div>
+    <div class="note">Recommended approach: learn the concept, write a small implementation, test your understanding, and apply it in a practical project. Mark a subtopic complete when you can explain and use it—not merely after reading it.</div>`;
+  document.getElementById("topic-search").addEventListener("input", event => renderTopic(topic, event.target.value));
+  document.getElementById("print-topic").onclick = () => window.print();
+  document.getElementById("clear-topic").onclick = () => {
+    if (confirm("Clear completion marks for " + topic + "?")) {
+      items.forEach(item => delete progress[keyFor(topic, item.order)]);
+      saveProgress(); renderTopic(topic, query);
+    }
+  };
+  panel.querySelectorAll(".check").forEach(checkbox => checkbox.addEventListener("change", event => {
+    const order = Number(event.target.dataset.order);
+    progress[keyFor(topic, order)] = event.target.checked;
+    saveProgress();
+    const row = event.target.closest(".topic-item");
+    row.classList.toggle("done", event.target.checked);
+    const newDone = items.filter(item => isDone(topic, item.order)).length;
+    const newPercent = Math.round(newDone / items.length * 100);
+    document.getElementById("progress-label").textContent = `${newDone} / ${items.length} · ${newPercent}%`;
+    document.getElementById("progress-fill").style.width = newPercent + "%";
+  }));
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+}
+function escapeAttr(value) { return escapeHTML(value); }
+updateStats();
+renderMaster();
+</script>
+</body>
+</html>

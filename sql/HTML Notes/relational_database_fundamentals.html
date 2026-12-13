@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relational Database Fundamentals — Interview Notes</title>
+<style>
+:root{--ink:#182230;--muted:#526174;--line:#d9e1ea;--soft:#f4f7fa;--blue:#155eef;--blue2:#eaf1ff;--green:#087443;--amber:#8a4b08}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font:16px/1.62 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{max-width:1050px;margin:auto;padding:32px 24px 64px}header{padding:28px 0 22px;border-bottom:1px solid var(--line);margin-bottom:28px}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.12;margin:0 0 10px;letter-spacing:-.04em}h2{font-size:1.45rem;margin:42px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line)}h3{font-size:1.08rem;margin:24px 0 8px}p{margin:8px 0 14px}ul,ol{padding-left:24px}li{margin:5px 0}.sub{color:var(--muted);max-width:780px}.pill{display:inline-block;background:var(--blue2);color:#1745a5;border-radius:999px;padding:4px 10px;font-size:.78rem;font-weight:700;margin:0 6px 8px 0}
+.callout{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--blue);padding:14px 16px;border-radius:8px;margin:14px 0}.good{border-left-color:var(--green)}.warn{border-left-color:#d97706}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}.card h3{margin-top:0}
+table{border-collapse:collapse;width:100%;margin:12px 0 18px;font-size:.94rem}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}th{background:var(--soft)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}code{background:#f1f4f8;padding:2px 5px;border-radius:4px;font-size:.92em}pre{background:#111827;color:#e5edf8;padding:16px;border-radius:10px;overflow-x:auto;font-size:.9rem;line-height:1.55}pre code{background:none;padding:0;color:inherit}
+.diagram{border:1px solid var(--line);border-radius:10px;padding:12px;margin:14px 0;background:#fcfdff}.diagram svg{width:100%;height:auto;display:block}.small{font-size:.9rem;color:var(--muted)}.qa{padding:14px 0;border-bottom:1px solid var(--line)}.qa h3{margin:0 0 7px}.test details{border:1px solid var(--line);border-radius:8px;padding:10px 13px;margin:10px 0}.test summary{cursor:pointer;font-weight:650}.test p{margin:10px 0 2px}
+footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+@media(max-width:650px){main{padding:20px 15px 44px}.grid{grid-template-columns:1fr}h2{margin-top:34px}table{font-size:.85rem}th,td{padding:7px}}
+@media print{body{font-size:10.5pt}main{max-width:none;padding:0 8mm}header{padding-top:0}.callout,.card,.diagram,pre,details{break-inside:avoid}h2{break-after:avoid}a{color:inherit;text-decoration:none}pre{white-space:pre-wrap;overflow-wrap:anywhere} .qa{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><span class="pill">Python Backend · Database Fundamentals</span><span class="pill">Interview revision</span></div>
+<h1>Relational Database Fundamentals</h1>
+<p class="sub">A practical foundation for understanding how relational databases organise data, protect correctness, connect records, and serve backend applications. Examples use a simple banking system and SQL that is broadly compatible with PostgreSQL.</p>
+</header>
+
+<section>
+<h2>1. Meaning and 30-second answer</h2>
+<div class="callout"><strong>Meaning in one line:</strong> A relational database stores data in tables and connects those tables through keys, while constraints and transactions help keep the data correct.</div>
+<h3>30-second spoken answer</h3>
+<p>“A relational database stores structured data in tables. Each table represents an entity, such as a customer or an account. Each row represents one record, and each column represents an attribute. Tables are connected using primary keys and foreign keys. We use SQL to read and change the data. Constraints protect data quality, and transactions make a group of changes behave as one unit. This is useful when data relationships and correctness matter.”</p>
+</section>
+
+<section>
+<h2>2. Analogy: a set of linked registers</h2>
+<p>Imagine a bank maintaining separate registers: one for customers, one for accounts, and one for transactions. Each customer receives a unique customer number. The account register stores that number to identify its owner. The transaction register stores the account number to identify which account was affected.</p>
+<p>This resembles relational tables: each register is a table, each entry is a row, and the shared identifiers are keys.</p>
+<div class="callout warn"><strong>Where the analogy breaks:</strong> A database is not just a collection of paper registers. It can enforce rules automatically, handle concurrent requests, find records through indexes, recover after failures, and commit or roll back transactions.</div>
+</section>
+
+<section>
+<h2>3. Mechanism: how the relational model works</h2>
+<h3>Core building blocks</h3>
+<ul>
+<li><strong>Table:</strong> A named collection of rows about one subject, such as <code>customers</code>.</li>
+<li><strong>Row (tuple):</strong> One record, such as one customer.</li>
+<li><strong>Column (attribute):</strong> One property, such as <code>email</code> or <code>created_at</code>.</li>
+<li><strong>Schema:</strong> The defined structure: tables, columns, data types, constraints, and relationships.</li>
+<li><strong>Key:</strong> A column or set of columns used to identify a row or connect tables.</li>
+<li><strong>SQL:</strong> The language used to define, query, and modify relational data.</li>
+</ul>
+<h3>Example relationship diagram</h3>
+<div class="diagram">
+<svg viewBox="0 0 760 340" role="img" aria-label="Customers table has many accounts; accounts table has many transactions. Primary and foreign keys connect the tables.">
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="none" stroke="#526174" stroke-width="1.2"/></marker></defs>
+<rect x="24" y="34" width="205" height="144" rx="9" fill="#eaf1ff" stroke="#155eef" stroke-width="1.5"/>
+<text x="42" y="60" font-size="17" font-weight="700" fill="#153e8a">customers</text>
+<line x1="24" y1="72" x2="229" y2="72" stroke="#9db8f4"/>
+<text x="42" y="98" font-size="14" fill="#182230">PK customer_id</text><text x="42" y="123" font-size="14" fill="#182230">name</text><text x="42" y="148" font-size="14" fill="#182230">email (UNIQUE)</text>
+<rect x="280" y="34" width="205" height="168" rx="9" fill="#eefaf4" stroke="#087443" stroke-width="1.5"/>
+<text x="298" y="60" font-size="17" font-weight="700" fill="#075b35">accounts</text>
+<line x1="280" y1="72" x2="485" y2="72" stroke="#9acdb4"/>
+<text x="298" y="98" font-size="14" fill="#182230">PK account_id</text><text x="298" y="123" font-size="14" fill="#182230">FK customer_id</text><text x="298" y="148" font-size="14" fill="#182230">account_type</text><text x="298" y="173" font-size="14" fill="#182230">balance</text>
+<rect x="536" y="34" width="205" height="168" rx="9" fill="#fff7e9" stroke="#b76a13" stroke-width="1.5"/>
+<text x="554" y="60" font-size="17" font-weight="700" fill="#854b0b">transactions</text>
+<line x1="536" y1="72" x2="741" y2="72" stroke="#e6c18f"/>
+<text x="554" y="98" font-size="14" fill="#182230">PK transaction_id</text><text x="554" y="123" font-size="14" fill="#182230">FK account_id</text><text x="554" y="148" font-size="14" fill="#182230">amount</text><text x="554" y="173" font-size="14" fill="#182230">created_at</text>
+<path d="M229 106 H280" stroke="#526174" stroke-width="2" marker-end="url(#arr)"/><text x="233" y="95" font-size="11" fill="#526174">1 to many</text>
+<path d="M485 106 H536" stroke="#526174" stroke-width="2" marker-end="url(#arr)"/><text x="488" y="95" font-size="11" fill="#526174">1 to many</text>
+<text x="24" y="248" font-size="14" font-weight="700" fill="#182230">How to read the diagram</text>
+<text x="24" y="274" font-size="13" fill="#526174">PK = primary key: uniquely identifies a row.</text>
+<text x="24" y="297" font-size="13" fill="#526174">FK = foreign key: refers to a key in another table.</text>
+<text x="24" y="320" font-size="13" fill="#526174">One customer can own multiple accounts; each account belongs to one customer.</text>
+</svg>
+</div>
+<h3>What happens when an application writes data?</h3>
+<ol>
+<li>The backend sends an SQL statement to the database server over a database connection.</li>
+<li>The database parses the SQL, checks names and types, and validates permissions and constraints.</li>
+<li>The query planner chooses an execution strategy, such as a table scan or index scan, where relevant.</li>
+<li>The execution engine reads or changes the required rows and pages.</li>
+<li>For a transaction, the database coordinates the changes and records enough information for recovery according to its durability mechanism.</li>
+<li>On commit, the database confirms success. On rollback, transactional changes are undone.</li>
+</ol>
+<p class="small">This is a conceptual flow. Internal architecture and details vary by database engine. PostgreSQL, MySQL/InnoDB, SQL Server, and Oracle do not implement every internal step in exactly the same way.</p>
+</section>
+
+<section>
+<h2>4. Minimal SQL example</h2>
+<p>Create two related tables, insert a customer and account, then join them.</p>
+<pre><code>CREATE TABLE customers (
+  id INT PRIMARY KEY,
+  name TEXT NOT NULL
+);
+CREATE TABLE accounts (
+  id INT PRIMARY KEY,
+  customer_id INT REFERENCES customers(id),
+  balance NUMERIC(12,2) NOT NULL
+);
+INSERT INTO customers VALUES (1, 'Asha');
+INSERT INTO accounts VALUES (101, 1, 2500.00);
+SELECT c.name, a.balance
+FROM customers c
+JOIN accounts a ON a.customer_id = c.id;</code></pre>
+<strong>Exact output</strong>
+<pre><code> name | balance
+------+---------
+ Asha | 2500.00
+(1 row)</code></pre>
+<h3>Line-by-line: what happens</h3>
+<ul>
+<li><code>CREATE TABLE customers</code> defines the customer table.</li>
+<li><code>id INT PRIMARY KEY</code> makes <code>id</code> unique and non-null, so it identifies each customer.</li>
+<li><code>name TEXT NOT NULL</code> stores a name and rejects a missing value.</li>
+<li><code>CREATE TABLE accounts</code> defines a separate table for accounts.</li>
+<li><code>customer_id ... REFERENCES customers(id)</code> creates a foreign-key relationship. A non-null value must match a customer ID.</li>
+<li><code>balance NUMERIC(12,2)</code> stores an exact decimal value with up to 12 digits in total and 2 after the decimal point. Exact numeric types are generally appropriate for money; do not use floating point for currency calculations.</li>
+<li>The two <code>INSERT</code> statements add one customer and one account linked to that customer.</li>
+<li><code>SELECT</code> chooses the columns to return.</li>
+<li><code>JOIN ... ON</code> matches an account's <code>customer_id</code> with the customer's <code>id</code>, producing one combined result row.</li>
+</ul>
+</section>
+
+<section>
+<h2>5. Why relational databases exist</h2>
+<h3>The problems they solve</h3>
+<ul>
+<li><strong>Duplication:</strong> Store a customer once and refer to that customer from related records.</li>
+<li><strong>Consistency:</strong> Constraints prevent invalid values and broken references.</li>
+<li><strong>Relationships:</strong> Joins let an application combine related information without manually matching records in application code.</li>
+<li><strong>Reliable changes:</strong> Transactions group related writes into one logical unit.</li>
+<li><strong>Flexible querying:</strong> SQL can filter, aggregate, sort, and combine data declaratively.</li>
+</ul>
+<h3>Trade-offs</h3>
+<div class="grid">
+<div class="card"><h3>Strengths</h3><ul><li>Strong data integrity</li><li>Clear relationships</li><li>Powerful querying</li><li>Transactions and mature tooling</li></ul></div>
+<div class="card"><h3>Costs</h3><ul><li>Schema changes need planning</li><li>Joins and indexes need tuning</li><li>Vertical scaling or sharding can add complexity</li><li>Strict relationships can be awkward for highly variable data</li></ul></div>
+</div>
+<h3>When not to use one</h3>
+<p>Do not choose a relational database automatically. A document store may fit highly variable, aggregate-shaped documents; a key-value store may fit simple key-based lookups at very high scale; a graph database may fit deep relationship traversal. Choose based on access patterns, consistency needs, query needs, and operational constraints—not fashion.</p>
+</section>
+
+<section>
+<h2>6. Common mistakes and production gotchas</h2>
+<ul>
+<li><strong>Confusing a primary key with a foreign key:</strong> A primary key identifies a row in its own table; a foreign key references a key in another (or the same) table.</li>
+<li><strong>Assuming a foreign key creates an index automatically:</strong> PostgreSQL does not automatically create an index on the referencing foreign-key column. Add one when query patterns or delete/update checks justify it. Other engines may differ.</li>
+<li><strong>Using FLOAT/REAL for money:</strong> Binary floating-point cannot represent many decimal fractions exactly. Prefer <code>NUMERIC</code>/<code>DECIMAL</code> for monetary values.</li>
+<li><strong>Ignoring NULL:</strong> NULL means missing or unknown, not zero or an empty string. Use <code>IS NULL</code>, not <code>= NULL</code>.</li>
+<li><strong>Thinking UNIQUE always means only one NULL:</strong> NULL handling in unique constraints differs by database and sometimes by configuration. Check the engine's behaviour.</li>
+<li><strong>Forgetting transaction boundaries:</strong> A transfer must debit and credit within one transaction; otherwise one side may succeed while the other fails.</li>
+<li><strong>Over-indexing:</strong> Indexes speed up some reads but consume storage and add work to inserts, updates, and deletes.</li>
+<li><strong>Using SELECT * in stable application interfaces:</strong> It can fetch unnecessary data and make code sensitive to schema changes.</li>
+<li><strong>Assuming row order:</strong> SQL results have no guaranteed order without <code>ORDER BY</code>.</li>
+<li><strong>Ignoring isolation and concurrency:</strong> Two requests can read and update the same data concurrently. Use suitable transactions, constraints, and locking/version checks.</li>
+<li><strong>Making a column NOT NULL without checking existing data:</strong> A migration can fail or require a staged rollout on a large live table.</li>
+<li><strong>Assuming a successful API response means durable commit:</strong> Application code should only report success after the database operation/transaction has committed successfully.</li>
+</ul>
+<div class="callout warn"><strong>Version / engine note:</strong> SQL syntax is broadly standard, but data types, NULL uniqueness rules, identity columns, locking, isolation details, indexing behaviour, and query plans vary across engines and versions. The examples here are PostgreSQL-friendly; verify engine-specific details in production.</div>
+</section>
+
+<section>
+<h2>7. Comparison: concepts commonly confused</h2>
+<table>
+<thead><tr><th>Concept A</th><th>Concept B</th><th>Key difference</th></tr></thead>
+<tbody>
+<tr><td>Relational model</td><td>Relational database management system (RDBMS)</td><td>The model is the theory of data organised as relations; an RDBMS is software that implements relational database capabilities.</td></tr>
+<tr><td>Primary key</td><td>Foreign key</td><td>Primary key identifies a row in its table; foreign key enforces a reference to a candidate/unique key.</td></tr>
+<tr><td>UNIQUE constraint</td><td>PRIMARY KEY</td><td>Both enforce uniqueness. A primary key is the table's chosen row identifier and is non-null; a table has one primary-key constraint but can have multiple unique constraints.</td></tr>
+<tr><td>WHERE</td><td>HAVING</td><td>WHERE filters rows before grouping; HAVING filters groups after aggregation.</td></tr>
+<tr><td>DELETE</td><td>TRUNCATE</td><td>DELETE removes selected rows and supports a WHERE clause; TRUNCATE removes all rows in a table using engine-specific semantics and restrictions.</td></tr>
+<tr><td>INNER JOIN</td><td>LEFT JOIN</td><td>INNER JOIN returns matching row pairs; LEFT JOIN preserves every left-side row and fills unmatched right-side columns with NULL.</td></tr>
+<tr><td>Index</td><td>Constraint</td><td>An index is a data structure that can improve access; a constraint is a rule the database enforces. Some constraints are implemented using indexes.</td></tr>
+<tr><td>Normalization</td><td>Denormalization</td><td>Normalization reduces avoidable duplication and update anomalies; denormalization deliberately duplicates or precomputes data for read or operational benefits.</td></tr>
+</tbody></table>
+</section>
+
+<section>
+<h2>8. Interview questions</h2>
+<h3>Basic questions</h3>
+<div class="qa"><h3>1. What is a relational database?</h3><p>It stores structured data in tables made of rows and columns. Relationships between tables are represented using keys, and SQL is used to query and modify the data.</p><p><strong>Interviewer is really testing:</strong> Whether you understand tables and relationships, not just the product name.</p></div>
+<div class="qa"><h3>2. What is a primary key?</h3><p>A primary key uniquely identifies each row in a table. It cannot contain NULL, and a table has one primary-key constraint, which may consist of multiple columns.</p><p><strong>Interviewer is really testing:</strong> Uniqueness, non-nullability, and composite keys.</p></div>
+<div class="qa"><h3>3. What is a foreign key?</h3><p>A foreign key is a column or group of columns that references a key in another table, or sometimes the same table. It prevents references to rows that do not exist, subject to NULL and constraint rules.</p><p><strong>Interviewer is really testing:</strong> Referential integrity and parent-child relationships.</p></div>
+<div class="qa"><h3>4. What is normalization?</h3><p>Normalization organises data to reduce unnecessary duplication and update anomalies. We split data into related tables and connect them with keys, while keeping the design practical for the workload.</p><p><strong>Interviewer is really testing:</strong> Whether you understand why data is separated, not only the normal-form names.</p></div>
+<div class="qa"><h3>5. What is a JOIN?</h3><p>A JOIN combines rows from tables using a related column or condition. For example, we can join accounts to customers using the customer ID to show an account owner's name.</p><p><strong>Interviewer is really testing:</strong> Whether you can retrieve related data without duplicating it in one large table.</p></div>
+<div class="qa"><h3>6. What is an index?</h3><p>An index is an additional data structure that helps the database locate rows without scanning the whole table in some cases. It can speed up reads, but it takes storage and adds write overhead.</p><p><strong>Interviewer is really testing:</strong> Whether you understand the read-versus-write trade-off.</p></div>
+<div class="qa"><h3>7. What is a transaction?</h3><p>A transaction groups operations into one logical unit. It either commits its changes or rolls them back, according to the database's transaction semantics.</p><p><strong>Interviewer is really testing:</strong> Whether you can protect multi-step business operations.</p></div>
+<div class="qa"><h3>8. What does ACID mean?</h3><p>Atomicity means all-or-nothing, consistency means constraints remain satisfied, isolation controls interference between concurrent transactions, and durability means committed changes survive failures within the database's guarantees.</p><p><strong>Interviewer is really testing:</strong> Whether you can explain each property and connect it to a real operation.</p></div>
+
+<h3>Tricky follow-up questions</h3>
+<div class="qa"><h3>1. Can a table have more than one primary key?</h3><p>It can have only one primary-key constraint, but that key can contain multiple columns. A table can also have several UNIQUE constraints for other candidate identifiers.</p><p><strong>Interviewer is really testing:</strong> The difference between one composite primary key and multiple unique keys.</p></div>
+<div class="qa"><h3>2. Does a foreign key automatically create an index?</h3><p>Not in PostgreSQL: the referenced primary or unique key is indexed, but the referencing column is not automatically indexed. Other database engines may behave differently, so I check the engine and the query workload.</p><p><strong>Interviewer is really testing:</strong> Practical engine knowledge rather than a memorised universal rule.</p></div>
+<div class="qa"><h3>3. What happens when you compare a column with NULL?</h3><p>NULL represents an unknown or missing value, so normal equality comparisons do not evaluate to true. I use <code>IS NULL</code> or <code>IS NOT NULL</code>; SQL uses three-valued logic: true, false, and unknown.</p><p><strong>Interviewer is really testing:</strong> Whether you understand SQL's NULL semantics.</p></div>
+<div class="qa"><h3>4. Why can adding an index make writes slower?</h3><p>When a row is inserted, updated, or deleted, the database may also need to maintain each affected index. More indexes can therefore increase write work and storage, even if they help selected reads.</p><p><strong>Interviewer is really testing:</strong> Whether you understand that indexes are not free.</p></div>
+<div class="qa"><h3>5. If two requests update the same account balance at the same time, what can go wrong?</h3><p>Without suitable concurrency control, one update can overwrite another or use a stale value. I would use a transaction with an atomic SQL update, appropriate row locking, or optimistic version checking based on the business requirement.</p><p><strong>Interviewer is really testing:</strong> Lost updates, race conditions, and safe concurrent writes.</p></div>
+<div class="qa"><h3>6. Is a relational database always normalised?</h3><p>No. Relational databases support normalised designs, but applications may deliberately denormalise data for performance or reporting. The important point is to understand the consistency cost and keep duplicated values synchronised.</p><p><strong>Interviewer is really testing:</strong> Whether you can reason about design trade-offs instead of treating normalisation as an absolute rule.</p></div>
+</section>
+
+<section>
+<h2>9. How this connects to other topics</h2>
+<div class="grid">
+<div class="card"><h3>Depends on</h3>
+<ul><li><strong>Data modelling:</strong> Defines entities, attributes, and relationships before tables are created.</li><li><strong>SQL fundamentals:</strong> Provides the language to define tables and work with relational data.</li><li><strong>Data types and constraints:</strong> Define which values are valid and what rules the database enforces.</li></ul></div>
+<div class="card"><h3>Leads to</h3>
+<ul><li><strong>Query optimisation:</strong> Uses indexes, statistics, and execution plans to improve query performance.</li><li><strong>Transactions and isolation:</strong> Explains safe concurrent changes and ACID behaviour in depth.</li><li><strong>Database design and scaling:</strong> Covers migrations, partitioning, replication, and denormalisation.</li></ul></div>
+</div>
+</section>
+
+<section>
+<h2>10. Work link: connect it to backend experience</h2>
+<p>“In a banking backend, I would model customers, accounts, and transactions as separate related tables, use foreign keys and constraints to protect references, and use a transaction to ensure a fund transfer debits one account and credits the other as one consistent operation.”</p>
+</section>
+
+<section class="test">
+<h2>11. Self-test</h2>
+<p>Try answering before opening each answer.</p>
+<details><summary>1. What is the difference between a row and a column?</summary><p>A row is one record; a column is one attribute shared by records in that table.</p></details>
+<details><summary>2. Why do we use a foreign key?</summary><p>To represent a relationship and enforce referential integrity, so a non-null reference points to an existing referenced key.</p></details>
+<details><summary>3. Why is NUMERIC preferred over FLOAT for money?</summary><p>NUMERIC stores decimal values exactly within its declared precision and scale; floating-point values are approximate.</p></details>
+<details><summary>4. What is the main trade-off of adding indexes?</summary><p>They can speed up reads but consume storage and increase the work required for writes.</p></details>
+<details><summary>5. Why should a fund transfer use a transaction?</summary><p>Because the debit and credit must succeed or fail together; otherwise money could be removed without being added to the destination account, or vice versa.</p></details>
+</section>
+
+<section>
+<h2>12. Recap in 5 bullets</h2>
+<ul>
+<li>A relational database organises structured data into tables of rows and columns.</li>
+<li>Primary keys identify rows; foreign keys connect tables and help enforce referential integrity.</li>
+<li>Constraints protect valid data; normalisation reduces duplication and update anomalies.</li>
+<li>SQL retrieves and changes data; joins combine related records; indexes can improve reads at a write and storage cost.</li>
+<li>Transactions and ACID properties help protect correctness, especially when multiple operations or concurrent requests are involved.</li>
+</ul>
+</section>
+
+<footer>
+<p><strong>Interview reminder:</strong> Start with the business problem, explain the database concept, then give a concrete example. Avoid claiming that every RDBMS behaves identically; mention the engine when a detail is implementation-specific.</p>
+<p>Examples are educational. Confirm exact SQL syntax, locking behaviour, constraints, and migration strategy against the database engine and version used in your application.</p>
+</footer>
+</main>
+</body>
+</html>
